@@ -1,0 +1,2457 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>看图说话 (上册) — Nhìn Tranh Nói Chuyện Quyển Thượng (Bài 1–15)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/pinyin-pro"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
+    }
+    .zh-font {
+      font-family: 'Noto Sans SC', sans-serif;
+    }
+    ruby rt {
+      font-size: 0.7em;
+      color: #b45309;
+      font-weight: 500;
+      font-family: 'Be Vietnam Pro', sans-serif;
+    }
+    .perspective-1000 {
+      perspective: 1000px;
+    }
+    .transform-style-3d {
+      transform-style: preserve-3d;
+    }
+    .backface-hidden {
+      backface-visibility: hidden;
+    }
+    .rotate-y-180 {
+      transform: rotateY(180deg);
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased selection:bg-amber-200 selection:text-amber-950">
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2 rounded-xl bg-slate-900 px-4 py-3 text-sm font-medium text-white shadow-xl">
+    <span id="toastIcon">✅</span>
+    <span id="toastMsg">Đã sao chép!</span>
+  </div>
+
+  <!-- 10:00 PM Study Reminder Banner / Modal -->
+  <div id="studyReminderModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 p-4 backdrop-blur-xs">
+    <div class="w-full max-w-md rounded-2xl border-2 border-amber-300 bg-white p-6 shadow-2xl">
+      <div class="flex items-center gap-3">
+        <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-amber-100 text-2xl">⏰</div>
+        <div>
+          <span class="rounded-full bg-rose-100 px-2.5 py-0.5 text-[11px] font-bold text-rose-800">LỊCH NHẮC NHỞ 10:00 PM</span>
+          <h3 class="mt-1 text-lg font-bold text-slate-900">Đến giờ ôn tập tiếng Trung rồi!</h3>
+        </div>
+      </div>
+      <p id="reminderModalDesc" class="mt-3 text-sm leading-relaxed text-slate-600">
+        Đã đến khung giờ học tập 22:00 (10:00 PM). Hãy dành 10 phút ôn lại các từ vựng đã làm sai và luyện tập theo tranh Quyển Thượng nhé!
+      </p>
+      <div class="mt-5 flex flex-wrap justify-end gap-2">
+        <button onclick="dismissReminderToday()" class="rounded-xl border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50 transition">
+          Nhắc lại ngày mai
+        </button>
+        <button onclick="startReviewFromReminder()" class="rounded-xl bg-amber-600 px-4 py-2 text-xs font-semibold text-white hover:bg-amber-700 transition">
+          📌 Ôn tập từ sai ngay
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quick Word Lookup Modal -->
+  <div id="wordModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs">
+    <div class="w-full max-w-lg rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl max-h-[90vh] overflow-y-auto">
+      <div class="flex items-start justify-between gap-4 border-b border-slate-100 pb-4">
+        <div>
+          <span id="modalLessonBadge" class="inline-block rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-semibold text-amber-900">第一课</span>
+          <h3 id="modalWordZh" class="zh-font mt-1 text-3xl font-bold text-slate-900">麦克</h3>
+          <p id="modalWordPinyin" class="mt-0.5 text-sm font-semibold text-amber-700">Màikè</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="speakChinese(document.getElementById('modalWordZh').textContent)" class="rounded-xl bg-amber-50 p-2.5 text-amber-800 hover:bg-amber-100 transition" title="Nghe phát âm">🔊</button>
+          <button onclick="closeWordModal()" class="rounded-xl bg-slate-100 p-2.5 text-slate-500 hover:bg-slate-200 transition" title="Đóng">✕</button>
+        </div>
+      </div>
+      <div class="mt-4 space-y-3 text-sm">
+        <div class="rounded-xl bg-slate-50 p-3.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span id="modalWordHv" class="font-bold uppercase tracking-wide text-emerald-700">Hán Việt: MẠCH KHẮC</span>
+            <span id="modalWordPos" class="rounded-md border border-slate-200 bg-white px-2 py-0.5 text-xs font-medium text-slate-600">名</span>
+          </div>
+          <p id="modalWordVi" class="mt-2 text-base font-semibold text-slate-900"></p>
+          <p id="modalWordEn" class="mt-1 text-xs text-slate-500 italic"></p>
+          <p id="modalWordEx" class="zh-font mt-2 border-t border-slate-200/70 pt-2 text-xs text-slate-700"></p>
+        </div>
+        <div class="flex justify-end pt-2">
+          <button id="modalLearnedBtn" onclick="toggleModalLearned()" class="rounded-xl bg-emerald-600 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-700 transition">✓ Đánh dấu đã thuộc</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sticky Top Header -->
+  <header class="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur-md">
+    <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3">
+      <div class="flex items-center gap-3">
+        <button onclick="toggleSidebar()" class="rounded-xl border border-slate-200 p-2 text-slate-600 hover:bg-slate-100 lg:hidden" aria-label="Mở danh sách bài học">☰</button>
+        <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-amber-600 to-orange-700 text-white font-bold shadow-xs zh-font text-lg">
+          看图
+        </div>
+        <div>
+          <h1 class="text-base font-bold text-slate-900 sm:text-lg leading-tight">
+            看图说话 (上册) <span class="hidden sm:inline text-slate-400 font-normal">|</span> <span class="text-amber-700">Bài 1 – Bài 15 · 15 Chủ Đề Tranh</span>
+          </h1>
+          <p class="text-xs text-slate-500">Nhìn Tranh Nói Chuyện Quyển Thượng · 丁永寿 编绘译 (ĐH Ngôn ngữ Bắc Kinh)</p>
+        </div>
+      </div>
+
+      <div class="flex flex-1 items-center justify-end gap-2 sm:max-w-lg">
+        <div class="relative flex-1">
+          <input
+            id="globalSearchInput"
+            type="text"
+            placeholder="Tìm từ vựng theo tranh, Pinyin, Hán Việt..."
+            oninput="handleGlobalSearch(this.value)"
+            class="w-full rounded-xl border border-slate-200 bg-slate-50 py-2 pl-9 pr-3 text-sm text-slate-800 placeholder-slate-400 focus:border-amber-600 focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-600/20"
+          />
+          <span class="pointer-events-none absolute left-3 top-2.5 text-slate-400 text-xs">🔍</span>
+          <div id="searchResultsBox" class="absolute left-0 right-0 top-11 z-50 hidden max-h-80 overflow-y-auto rounded-2xl border border-slate-200 bg-white p-2 shadow-2xl"></div>
+        </div>
+        <button id="reminderToggleBtn" onclick="toggleDailyReminderSetting()" class="shrink-0 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-900 hover:bg-amber-100 transition" title="Bật/Tắt lịch nhắc học 10:00 PM">
+          ⏰ 10:00 PM: Bật
+        </button>
+        <button onclick="startQuiz('global')" class="shrink-0 rounded-xl bg-amber-600 px-3.5 py-2 text-xs font-semibold text-white shadow-xs hover:bg-amber-700 transition">
+          🎯 Kiểm tra tổng hợp
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Shell -->
+  <div class="mx-auto flex max-w-7xl flex-col lg:flex-row">
+    <!-- Sidebar (15 Lessons: Lesson 1 to 15) -->
+    <aside id="sidebar" class="fixed inset-y-0 left-0 z-30 hidden w-72 shrink-0 flex-col border-r border-slate-200 bg-white pt-16 lg:static lg:flex lg:h-[calc(100vh-65px)] lg:pt-0">
+      <div class="border-b border-slate-100 p-4">
+        <div class="flex items-center justify-between text-xs font-semibold text-slate-500 mb-1.5">
+          <span>TIẾN ĐỘ TỪ VỰNG (BÀI 1–15)</span>
+          <span id="overallProgressText" class="text-amber-700 font-bold">0 / 0</span>
+        </div>
+        <div class="h-2 w-full overflow-hidden rounded-full bg-slate-100">
+          <div id="overallProgressBar" class="h-full rounded-full bg-gradient-to-r from-amber-500 to-rose-500 transition-all duration-300" style="width: 0%"></div>
+        </div>
+      </div>
+      <div id="lessonList" class="flex-1 overflow-y-auto p-2.5 space-y-1"></div>
+    </aside>
+
+    <!-- Mobile Backdrop -->
+    <div id="sidebarBackdrop" onclick="toggleSidebar()" class="fixed inset-0 z-20 hidden bg-slate-900/40 lg:hidden"></div>
+
+    <!-- Main Workspace -->
+    <main class="min-w-0 flex-1 p-4 sm:p-6">
+      <!-- Lesson Header Card -->
+      <div class="mb-5 rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
+        <div class="flex flex-wrap items-start justify-between gap-4">
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span id="lessonTopicBadge" class="rounded-lg bg-amber-50 px-2.5 py-1 text-xs font-bold text-amber-800">Chủ đề: Phát âm & Làm quen</span>
+              <span id="lessonCodeBadge" class="rounded-lg bg-rose-50 px-2.5 py-1 text-xs font-semibold text-rose-900">第一课 · Lesson 1</span>
+              <span id="lessonMasteredPill" class="rounded-lg bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-800">Đã thuộc: 0/0</span>
+            </div>
+            <h2 id="lessonTitleZh" class="zh-font mt-2 text-2xl font-bold text-slate-900 sm:text-3xl">第一课 《麦克和玛丽》</h2>
+            <p id="lessonTitleVi" class="mt-0.5 text-sm font-medium text-slate-600">Bài 1: Mike và Mary (Nhìn tranh luyện phát âm b, p, m, f, d, t, n, l, g, k, h)</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="selectLesson(Math.max(1, currentLessonId - 1))" class="rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50 transition">← Bài trước</button>
+            <button onclick="selectLesson(Math.min(15, currentLessonId + 1))" class="rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50 transition">Bài sau →</button>
+          </div>
+        </div>
+        <p id="lessonSummary" class="mt-3 border-t border-slate-100 pt-3 text-xs sm:text-sm leading-relaxed text-slate-600"></p>
+      </div>
+
+      <!-- 6 Standardized Navigation Tabs -->
+      <div class="mb-5 flex gap-1.5 overflow-x-auto rounded-2xl border border-slate-200 bg-white p-1.5 shadow-xs">
+        <button onclick="switchTab('story')" id="tabBtn-story" class="tab-btn flex shrink-0 items-center gap-1.5 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm font-semibold transition">
+          <span>🖼️</span> Tranh Từ Vựng · Kể Chuyện & Hội Thoại
+        </button>
+        <button onclick="switchTab('interlinear')" id="tabBtn-interlinear" class="tab-btn flex shrink-0 items-center gap-1.5 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm font-semibold transition">
+          <span>📝</span> Text · Pinyin · Dịch & Bài tập
+        </button>
+        <button onclick="switchTab('vocab')" id="tabBtn-vocab" class="tab-btn flex shrink-0 items-center gap-1.5 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm font-semibold transition">
+          <span>🔤</span> Từ vựng Hình ảnh & Hán Việt
+        </button>
+        <button onclick="switchTab('grammar')" id="tabBtn-grammar" class="tab-btn flex shrink-0 items-center gap-1.5 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm font-semibold transition">
+          <span>🧩</span> Mẫu câu & Câu hỏi Gợi mở
+        </button>
+        <button onclick="switchTab('flashcard')" id="tabBtn-flashcard" class="tab-btn flex shrink-0 items-center gap-1.5 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm font-semibold transition">
+          <span>🎯</span> Flashcard 3D & Kiểm tra
+        </button>
+        <button onclick="switchTab('mistakes')" id="tabBtn-mistakes" class="tab-btn flex shrink-0 items-center gap-1.5 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm font-semibold transition">
+          <span>📌</span> Từ vựng Làm sai (<span id="mistakeCountBadge">0</span>)
+        </button>
+      </div>
+
+      <!-- TAB 1: Tranh Từ Vựng (A/B) · Kể chuyện (复述) & Hội thoại (对话) -->
+      <section id="tabPanel-story" class="tab-panel space-y-5">
+        <!-- Picture Cards A & B -->
+        <div class="rounded-2xl border border-amber-200 bg-gradient-to-br from-amber-50/70 via-white to-orange-50/40 p-5 shadow-xs">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div>
+              <span id="picSectionTag" class="rounded-md bg-amber-600 px-2 py-0.5 text-[11px] font-bold text-white">看图识词 · 这是什么？(A & B)</span>
+              <h3 class="text-base font-bold text-slate-900 mt-1">Bảng từ vựng trực quan theo tranh minh họa (Nhấn thẻ để nghe & xem Hán Việt)</h3>
+            </div>
+            <span id="picVocabCountBadge" class="text-xs font-semibold text-amber-800">16 từ minh họa</span>
+          </div>
+          <div id="pictureCardsGrid" class="grid grid-cols-2 gap-2.5 sm:grid-cols-4"></div>
+        </div>
+
+        <!-- TTS Control Bar for Retelling & Dialogue -->
+        <div class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
+          <div>
+            <span class="text-xs font-bold uppercase text-amber-700">看图说话 · 复述 & 对话</span>
+            <p class="text-xs text-slate-500">Luyện nghe kể chuyện theo tranh (复述) và hội thoại giao tiếp (对话) của Mike & Mary</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="speakCurrentLesson('retell', 0.78)" class="rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-900 hover:bg-amber-100 transition">🐢 Đọc chậm Kể chuyện</button>
+            <button onclick="speakCurrentLesson('retell', 0.95)" class="rounded-xl bg-amber-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-amber-700 transition">🔊 Nghe Kể chuyện (复述)</button>
+            <button onclick="speakCurrentLesson('dialogue', 0.95)" class="rounded-xl bg-rose-700 px-3.5 py-2 text-xs font-semibold text-white hover:bg-rose-800 transition">💬 Nghe Hội thoại (对话)</button>
+            <button onclick="stopSpeech()" class="rounded-xl border border-slate-200 bg-slate-100 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-200 transition">⏹ Dừng</button>
+          </div>
+        </div>
+
+        <!-- Story Retelling (复述) -->
+        <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
+          <div class="flex items-center gap-2 border-b border-slate-100 pb-3 mb-4">
+            <span class="rounded-lg bg-amber-100 px-2.5 py-1 text-xs font-bold text-amber-900">3. 看图说话 · 复述</span>
+            <h3 id="retellTitleZh" class="zh-font text-lg font-bold text-slate-900">麦克和玛丽</h3>
+          </div>
+          <div id="retellContainer" class="space-y-3"></div>
+        </div>
+
+        <!-- Dialogue (对话) -->
+        <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
+          <div class="flex items-center gap-2 border-b border-slate-100 pb-3 mb-4">
+            <span class="rounded-lg bg-rose-100 px-2.5 py-1 text-xs font-bold text-rose-900">4. 对话 · Dialogue</span>
+            <h3 id="dialogueTitleZh" class="zh-font text-lg font-bold text-slate-900">你好，玛丽！</h3>
+          </div>
+          <div id="dialogueContainer" class="space-y-3"></div>
+        </div>
+      </section>
+
+      <!-- TAB 2: Text · Pinyin · Dịch & Bài tập -->
+      <section id="tabPanel-interlinear" class="tab-panel hidden space-y-6">
+        <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="mr-1 text-xs font-bold uppercase text-slate-400">Chế độ xem:</span>
+              <button onclick="setDisplayMode('bilingual')" id="modeBtn-bilingual" class="mode-btn rounded-lg px-3 py-1.5 text-xs font-semibold transition">Song ngữ</button>
+              <button onclick="setDisplayMode('ruby')" id="modeBtn-ruby" class="mode-btn rounded-lg px-3 py-1.5 text-xs font-semibold transition">Hán + Pinyin Ruby</button>
+              <button onclick="setDisplayMode('zh-vi')" id="modeBtn-zh-vi" class="mode-btn rounded-lg px-3 py-1.5 text-xs font-semibold transition">Hán + Dịch Việt</button>
+              <button onclick="setDisplayMode('zh-only')" id="modeBtn-zh-only" class="mode-btn rounded-lg px-3 py-1.5 text-xs font-semibold transition">Chỉ Text</button>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button onclick="copyContent('zh')" class="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100 transition">📋 Copy Text</button>
+              <button onclick="copyContent('zh-py')" class="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100 transition">📋 Copy Hán + Pinyin</button>
+              <button onclick="copyContent('all')" class="rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-1.5 text-xs font-medium text-amber-900 hover:bg-amber-100 transition">📋 Copy Song ngữ</button>
+            </div>
+          </div>
+          <div id="interlinearContent" class="mt-4 space-y-5"></div>
+        </div>
+
+        <!-- Auto-Graded Exercises -->
+        <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
+            <div>
+              <h3 class="text-base font-bold text-slate-900">✍️ 练习与理解 · Bài tập Đọc hiểu Truyện tranh & Từ vựng (Chấm điểm tự động)</h3>
+              <p class="text-xs text-slate-500">Câu trả lời sai sẽ tự động được lưu vào Sổ tay Từ làm sai để bạn luyện lại.</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <span id="exerciseScoreBadge" class="hidden rounded-xl bg-emerald-100 px-3 py-1.5 text-xs font-bold text-emerald-800"></span>
+              <button onclick="gradeExercises()" class="rounded-xl bg-emerald-600 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-700 transition">✓ Chấm điểm</button>
+              <button onclick="resetExercises()" class="rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50 transition">↺ Làm lại</button>
+            </div>
+          </div>
+          <div id="exerciseList" class="mt-4 space-y-5"></div>
+        </div>
+      </section>
+
+      <!-- TAB 3: Từ vựng Hình ảnh & Hán Việt -->
+      <section id="tabPanel-vocab" class="tab-panel hidden space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="setTableScope('lesson')" id="scopeBtn-lesson" class="rounded-xl px-3.5 py-2 text-xs font-semibold transition">Bài hiện tại</button>
+            <button onclick="setTableScope('all')" id="scopeBtn-all" class="rounded-xl px-3.5 py-2 text-xs font-semibold transition">Toàn bộ Bài 1–15 (词语总表)</button>
+            <select id="groupFilterSelect" onchange="renderVocabTab()" class="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-medium text-slate-700 focus:border-amber-600 focus:outline-none">
+              <option value="ALL">Tất cả nhóm từ (Tranh A/B & Bài đọc)</option>
+              <option value="Tranh A">Nhóm Tranh A</option>
+              <option value="Tranh B">Nhóm Tranh B</option>
+              <option value="Bài đọc">Nhóm Truyện & Hội thoại</option>
+            </select>
+            <input id="vocabSearchInput" type="text" oninput="renderVocabTab()" placeholder="Lọc chữ Hán, Pinyin, Hán Việt..." class="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-700 focus:border-amber-600 focus:bg-white focus:outline-none" />
+          </div>
+          <button onclick="exportCSV()" class="rounded-xl bg-slate-900 px-3.5 py-2 text-xs font-semibold text-white hover:bg-slate-800 transition">
+            ⬇ Xuất CSV (Quizlet / Excel)
+          </button>
+        </div>
+
+        <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-sm">
+              <thead class="border-b border-slate-200 bg-slate-50 text-xs font-bold uppercase text-slate-500">
+                <tr>
+                  <th class="px-4 py-3">STT</th>
+                  <th class="px-4 py-3">Bài / Nhóm</th>
+                  <th class="px-4 py-3">Từ vựng</th>
+                  <th class="px-4 py-3">Pinyin</th>
+                  <th class="px-4 py-3">Âm Hán Việt</th>
+                  <th class="px-4 py-3">Từ loại</th>
+                  <th class="px-4 py-3">Nghĩa tiếng Việt & Anh</th>
+                  <th class="px-4 py-3 text-center">Nghe</th>
+                  <th class="px-4 py-3 text-center">Trạng thái</th>
+                </tr>
+              </thead>
+              <tbody id="vocabTableBody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: Mẫu câu & Câu hỏi Gợi mở (问题 Questions) -->
+      <section id="tabPanel-grammar" class="tab-panel hidden space-y-5">
+        <div id="grammarDeepDiveContainer" class="space-y-4"></div>
+        <div class="rounded-2xl border border-amber-200 bg-amber-50/40 p-5 shadow-xs">
+          <h3 class="text-sm font-bold uppercase tracking-wider text-amber-900 mb-3">❓ 问题 · Hệ thống Câu hỏi Gợi mở Luyện nói theo Tranh</h3>
+          <div id="questionsContainer" class="space-y-2.5"></div>
+        </div>
+      </section>
+
+      <!-- TAB 5: Flashcard 3D & Kiểm tra -->
+      <section id="tabPanel-flashcard" class="tab-panel hidden space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
+          <div class="flex items-center gap-2">
+            <button onclick="setPracticeSubMode('flashcard')" id="subMode-flashcard" class="rounded-xl px-4 py-2 text-xs font-semibold transition">🗂️ Thẻ ghi nhớ Flashcard 3D</button>
+            <button onclick="setPracticeSubMode('quiz')" id="subMode-quiz" class="rounded-xl px-4 py-2 text-xs font-semibold transition">📝 Kiểm tra trắc nghiệm</button>
+          </div>
+          <div id="quizScopeControls" class="hidden items-center gap-2">
+            <button onclick="startQuiz('lesson')" class="rounded-xl border border-amber-200 bg-amber-50 px-3 py-1.5 text-xs font-semibold text-amber-900 hover:bg-amber-100">Đề bài hiện tại</button>
+            <button onclick="startQuiz('global')" class="rounded-xl bg-amber-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-amber-700">Đề tổng hợp Bài 1–15</button>
+          </div>
+        </div>
+
+        <!-- Flashcard View -->
+        <div id="flashcardView" class="mx-auto max-w-xl space-y-4">
+          <div class="flex items-center justify-between text-xs font-semibold text-slate-500">
+            <span id="fcCounter">Thẻ 1 / 15</span>
+            <button onclick="shuffleCards()" class="rounded-lg bg-slate-200/70 px-3 py-1.5 text-slate-700 hover:bg-slate-200 transition">🔀 Xáo trộn thẻ</button>
+          </div>
+
+          <div onclick="flipCard()" class="perspective-1000 h-80 cursor-pointer select-none">
+            <div id="flashcardInner" class="transform-style-3d relative h-full w-full transition-transform duration-500">
+              <!-- Front -->
+              <div class="backface-hidden absolute inset-0 flex flex-col items-center justify-center rounded-3xl border-2 border-amber-200 bg-white p-6 text-center shadow-lg">
+                <span id="fcFrontBadge" class="rounded-full bg-amber-100 px-3 py-1 text-xs font-semibold text-amber-900">第一课 · Tranh A</span>
+                <div id="fcFrontEmoji" class="mt-3 text-4xl">🌊</div>
+                <h3 id="fcFrontZh" class="zh-font mt-2 text-4xl sm:text-5xl font-bold tracking-wider text-slate-900">波</h3>
+                <p class="mt-5 text-xs text-slate-400">Nhấn vào thẻ để lật xem Hán Việt & nghĩa</p>
+              </div>
+              <!-- Back -->
+              <div class="backface-hidden rotate-y-180 absolute inset-0 flex flex-col items-center justify-center rounded-3xl border-2 border-emerald-200 bg-gradient-to-br from-emerald-50 to-white p-6 text-center shadow-lg">
+                <p id="fcBackPinyin" class="text-lg font-bold text-amber-800">bō</p>
+                <p id="fcBackHanViet" class="mt-1 text-sm font-bold uppercase tracking-wide text-emerald-800">BA · 名</p>
+                <p id="fcBackMeaning" class="mt-3 text-base font-semibold text-slate-800"></p>
+                <p id="fcBackEn" class="mt-1 text-xs text-slate-500 italic"></p>
+                <p id="fcBackExample" class="zh-font mt-3 line-clamp-2 text-xs text-slate-600 max-w-md"></p>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-center gap-2 sm:gap-3 pt-2">
+            <button onclick="prevCard()" class="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 transition">← Trước</button>
+            <button onclick="speakCurrentFlashcard()" class="rounded-xl bg-amber-100 px-4 py-2.5 text-sm font-semibold text-amber-900 hover:bg-amber-200 transition">🔊 Nghe</button>
+            <button onclick="toggleLearnedCurrentFlashcard()" id="fcLearnedBtn" class="rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-emerald-700 transition">✓ Đánh dấu đã thuộc</button>
+            <button onclick="nextCard()" class="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 transition">Sau →</button>
+          </div>
+        </div>
+
+        <!-- Quiz View -->
+        <div id="quizView" class="hidden mx-auto max-w-2xl rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
+          <div id="quizContainer"></div>
+        </div>
+      </section>
+
+      <!-- TAB 6: Sổ tay Từ vựng Làm sai & Tạo bài tập ôn lại -->
+      <section id="tabPanel-mistakes" class="tab-panel hidden space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-rose-200 bg-gradient-to-r from-rose-50/80 via-white to-amber-50/60 p-5 shadow-xs">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="rounded-lg bg-rose-600 px-2.5 py-0.5 text-xs font-bold text-white">错题本 · SỔ TAY TỪ LÀM SAI</span>
+              <span id="mistakeSummaryPill" class="rounded-lg bg-amber-100 px-2.5 py-0.5 text-xs font-bold text-amber-900">0 từ cần ôn</span>
+            </div>
+            <h3 class="mt-1.5 text-base font-bold text-slate-900">Tổng hợp từ vựng trả lời sai & Tạo bài tập luyện lại</h3>
+            <p class="text-xs text-slate-600">Các từ bạn chọn sai trong phần Kiểm tra / Bài tập (hoặc tự đánh dấu) sẽ tự động lưu tại đây để luyện tập lại.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="generateMistakePractice()" class="rounded-xl bg-rose-600 px-4 py-2.5 text-xs font-semibold text-white shadow-xs hover:bg-rose-700 transition">
+              🔄 Tạo bài tập ôn lại từ sai
+            </button>
+            <button onclick="clearAllMistakes()" class="rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs font-semibold text-slate-600 hover:bg-slate-50 transition">
+              🗑️ Xóa danh sách
+            </button>
+          </div>
+        </div>
+
+        <!-- Custom Practice Box for Mistaken Words -->
+        <div id="mistakePracticeBox" class="hidden rounded-2xl border-2 border-amber-300 bg-white p-5 shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3 mb-4">
+            <div>
+              <span class="text-xs font-bold uppercase text-amber-700">✍️ Bài tập luyện lại từ vựng sai</span>
+              <h4 class="text-sm font-bold text-slate-900">Hoàn thành các câu hỏi dưới đây — trả lời đúng sẽ giúp bạn ghi nhớ sâu hơn!</h4>
+            </div>
+            <div class="flex items-center gap-2">
+              <span id="mistakePracticeScore" class="hidden rounded-lg bg-emerald-100 px-2.5 py-1 text-xs font-bold text-emerald-800"></span>
+              <button onclick="gradeMistakePractice()" class="rounded-xl bg-emerald-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700">✓ Chấm bài</button>
+              <button onclick="generateMistakePractice()" class="rounded-xl border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50">🔀 Đề mới</button>
+            </div>
+          </div>
+          <div id="mistakePracticeList" class="space-y-4"></div>
+        </div>
+
+        <!-- Mistaken Words Table -->
+        <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-sm">
+              <thead class="border-b border-slate-200 bg-slate-50 text-xs font-bold uppercase text-slate-500">
+                <tr>
+                  <th class="px-4 py-3">STT</th>
+                  <th class="px-4 py-3">Bài học</th>
+                  <th class="px-4 py-3">Từ vựng</th>
+                  <th class="px-4 py-3">Pinyin</th>
+                  <th class="px-4 py-3">Âm Hán Việt</th>
+                  <th class="px-4 py-3">Nghĩa tiếng Việt</th>
+                  <th class="px-4 py-3 text-center">Số lần sai</th>
+                  <th class="px-4 py-3 text-center">Thao tác</th>
+                </tr>
+              </thead>
+              <tbody id="mistakeTableBody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. DỮ LIỆU ĐẦY ĐỦ 15 BÀI HỌC (第一课 – 第十五课) -《看图说话》上册
+    // =========================================================================
+    const LESSONS = [
+      {
+        id: 1, code: "第一课", topic: "Phát âm b/p/m/f/d/t/n/l/g/k/h & Làm quen",
+        title: "第一课 《麦克和玛丽》", viTitle: "Bài 1: Mike và Mary (Luyện phát âm thanh mẫu cơ bản & Chào hỏi)",
+        summary: "Nhìn tranh luyện phát âm các thanh mẫu b, p, m, f, d, t, n, l, g, k, h cùng vận mẫu i, u, ü, an, en, ang, eng, ong qua hình ảnh trực quan (sóng, nhổ cây, vải, bái lạy, mèo, ngựa, hổ, biển...). Giới thiệu hai nhân vật chính Mike (麦克) và Mary (玛丽).",
+        retellTitle: "看图说话：麦克和玛丽",
+        retell: [
+          { zh: "他是麦克，她是玛丽。他们是麦克和玛丽。", vi: "Anh ấy là Mike, cô ấy là Mary. Họ là Mike và Mary." }
+        ],
+        dialogueTitle: "对话：你好，玛丽！",
+        dialogue: [
+          { spk: "麦克", zh: "你好，玛丽！", vi: "Chào Mary!" },
+          { spk: "玛丽", zh: "你好，麦克！", vi: "Chào Mike!" },
+          { spk: "麦克", zh: "你爸爸、妈妈好吗？", vi: "Bố mẹ cậu khỏe không?" },
+          { spk: "玛丽", zh: "他们很好。", vi: "Họ rất khỏe." },
+          { spk: "麦克", zh: "他们忙吗？", vi: "Họ có bận không?" },
+          { spk: "玛丽", zh: "爸爸很忙，妈妈不太忙。", vi: "Bố rất bận, mẹ không bận lắm." }
+        ],
+        vocab: [
+          { word: "波", hv: "Ba", pos: "名", vi: "sóng nước", en: "wave", emoji: "🌊", group: "Tranh A", ex: "海面上有很大的波浪。" },
+          { word: "拔", hv: "Bạt", pos: "动", vi: "nhổ, kéo lên", en: "pull up", emoji: "🌱", group: "Tranh A", ex: "他用力把地里的草拔出来。" },
+          { word: "布", hv: "Bố", pos: "名", vi: "vải vóc", en: "cloth", emoji: "🧶", group: "Tranh A", ex: "这是一块漂亮的格子布。" },
+          { word: "爬", hv: "Ba", pos: "动", vi: "bò, trèo", en: "crawl; climb", emoji: "🐢", group: "Tranh A", ex: "乌龟在地上慢慢地爬。" },
+          { word: "猫", hv: "Miêu", pos: "名", vi: "con mèo", en: "cat", emoji: "🐱", group: "Tranh A", ex: "这只小猫非常可爱。" },
+          { word: "马", hv: "Mã", pos: "名", vi: "con ngựa", en: "horse", emoji: "🐴", group: "Tranh A", ex: "草原上有很多白马。" },
+          { word: "佛", hv: "Phật", pos: "名", vi: "Đức Phật", en: "Buddha", emoji: "🧘", group: "Tranh A", ex: "寺庙里有一尊大佛。" },
+          { word: "飞", hv: "Phi", pos: "动", vi: "bay", en: "fly", emoji: "🕊️", group: "Tranh A", ex: "小鸟从笼子里飞出来了。" },
+          { word: "打", hv: "Đả", pos: "动", vi: "đánh, đấm", en: "beat; hit", emoji: "🥊", group: "Tranh B", ex: "两个运动员在打拳击。" },
+          { word: "桃", hv: "Đào", pos: "名", vi: "quả đào", en: "peach", emoji: "🍑", group: "Tranh B", ex: "这个大桃子又红又甜。" },
+          { word: "拿", hv: "Nã", pos: "动", vi: "cầm, lấy", en: "take; hold", emoji: "📕", group: "Tranh B", ex: "他手里拿着一本书。" },
+          { word: "路", hv: "Lộ", pos: "名", vi: "con đường", en: "road", emoji: "🛤️", group: "Tranh B", ex: "这条小路通向村子。" },
+          { word: "狗", hv: "Cẩu", pos: "名", vi: "con chó", en: "dog", emoji: "🐶", group: "Tranh B", ex: "小狗坐在地上摇尾巴。" },
+          { word: "哭", hv: "Khốc", pos: "动", vi: "khóc", en: "cry; weep", emoji: "😭", group: "Tranh B", ex: "小宝宝饿了，大声哭了起来。" },
+          { word: "虎", hv: "Hổ", pos: "名", vi: "con hổ", en: "tiger", emoji: "🐯", group: "Tranh B", ex: "老虎是森林里的百兽之王。" },
+          { word: "龙", hv: "Long", pos: "名", vi: "con rồng", en: "dragon", emoji: "🐉", group: "Tranh B", ex: "中国人被称为龙的传人。" },
+          { word: "麦克", hv: "Mạch Khắc", pos: "名", vi: "Mike (tên riêng)", en: "Mike", emoji: "🧑", group: "Bài đọc", ex: "麦克是美国留学生。" },
+          { word: "玛丽", hv: "Mã Lệ", pos: "名", vi: "Mary (tên riêng)", en: "Mary", emoji: "👩", group: "Bài đọc", ex: "玛丽和麦克是好朋友。" }
+        ],
+        patterns: [
+          { pattern: "……好吗？ / ……忙吗？", vi: "Câu hỏi chính phản / câu hỏi dùng trợ từ nghi vấn 吗.", ex: "你爸爸、妈妈好吗？——他们很好。", exVi: "Bố mẹ cậu khỏe không? — Họ rất khỏe." },
+          { pattern: "不太 + Adj", vi: "Không... lắm (mức độ nhẹ).", ex: "爸爸很忙，妈妈不太忙。", exVi: "Bố rất bận, mẹ không bận lắm." }
+        ],
+        questions: [
+          "1. 他是谁？她是谁？他们是谁？",
+          "2. 玛丽的爸爸、妈妈好吗？他们忙吗？"
+        ],
+        exercises: [
+          { q: "看图选词：图片中画着一头白色骏马，对应的汉字是（ ）。", options: ["马", "猫", "狗", "虎"], ans: "马", exp: "「马 (mǎ)」 nghĩa là con ngựa." },
+          { q: "对话理解：玛丽的爸爸、妈妈忙不忙？", options: ["爸爸很忙，妈妈不太忙", "妈妈很忙，爸爸不忙", "两个人都非常忙", "两个人都不忙"], ans: "爸爸很忙，妈妈不太忙", exp: "Mary trả lời: 爸爸很忙，妈妈不太忙." },
+          { q: "语音对应：拼音“hǔ”对应的动物汉字是（ ）。", options: ["虎", "龙", "猫", "鱼"], ans: "虎", exp: "「虎 (hǔ)」 nghĩa là con hổ." }
+        ]
+      },
+      {
+        id: 2, code: "第二课", topic: "Phát âm j/q/x & Đi đâu làm gì",
+        title: "第二课 《他（她）去哪儿？》", viTitle: "Bài 2: Anh ấy (Cô ấy) đi đâu? (Âm mặt lưỡi j, q, x & Địa điểm)",
+        summary: "Luyện phát âm nhóm thanh mẫu j, q, x và âm cuốn lưỡi er/-r qua tranh minh họa (gà, cờ, tôm, cua, bút, đồng hồ, chim, trăng, váy, hoa...). Kể chuyện hoạt động ngày Chủ nhật của cậu bé, cô bé, cụ ông, chú cún và Mike, Mary.",
+        retellTitle: "看图说话：他（她）去哪儿？",
+        retell: [
+          { zh: "今天星期天，男孩去银行，女孩不去银行，去邮局寄信。他们很忙。", vi: "Hôm nay là Chủ nhật, cậu bé đi ngân hàng, cô bé không đi ngân hàng mà đi bưu điện gửi thư. Họ rất bận." },
+          { zh: "老人不忙，他去天安门。小狗不去天安门，去公园。麦克和玛丽回学校喝咖啡。", vi: "Cụ ông không bận, cụ đi Thiên An Môn. Chú cún không đi Thiên An Môn mà đi công viên. Mike và Mary về trường uống cà phê." }
+        ],
+        dialogueTitle: "对话：王老师，您去哪儿？",
+        dialogue: [
+          { spk: "玛丽", zh: "王老师，您好！", vi: "Em chào thầy Vương ạ!" },
+          { spk: "王老师", zh: "是玛丽啊，你好！", vi: "Là Mary à, chào em!" },
+          { spk: "玛丽", zh: "王老师，您去哪儿？", vi: "Thầy Vương, thầy đi đâu đấy ạ?" },
+          { spk: "王老师", zh: "我去邮局寄信。你去哪儿？", vi: "Thầy đi bưu điện gửi thư. Em đi đâu thế?" },
+          { spk: "玛丽", zh: "我和朋友去公园。他们都是我的中国朋友，我们在一起说汉语。", vi: "Em và bạn đi công viên ạ. Họ đều là bạn Trung Quốc của em, chúng em ở cùng nhau nói tiếng Hán." },
+          { spk: "王老师", zh: "很好。啊，我到了。再见！", vi: "Tốt lắm. À, thầy tới nơi rồi. Tạm biệt em!" }
+        ],
+        vocab: [
+          { word: "鸡", hv: "Kê", pos: "名", vi: "con gà", en: "chicken; cock; hen", emoji: "🐔", group: "Tranh A", ex: "公鸡每天早上打鸣。" },
+          { word: "旗", hv: "Kỳ", pos: "名", vi: "lá cờ", en: "flag", emoji: "🚩", group: "Tranh A", ex: "天安门广场上飘着五星红旗。" },
+          { word: "钱", hv: "Tiền", pos: "名", vi: "tiền bạc", en: "money", emoji: "💰", group: "Tranh A", ex: "男孩去银行取钱。" },
+          { word: "虾", hv: "Hà", pos: "名", vi: "con tôm", en: "shrimp", emoji: "🦐", group: "Tranh A", ex: "玛丽很喜欢吃炒大虾。" },
+          { word: "象", hv: "Tượng", pos: "名", vi: "con voi", en: "elephant", emoji: "🐘", group: "Tranh A", ex: "动物园里有两头大象。" },
+          { word: "表", hv: "Biểu", pos: "名", vi: "đồng hồ đeo tay", en: "watch", emoji: "⌚", group: "Tranh A", ex: "我的手表走得很准。" },
+          { word: "鸟", hv: "Điểu", pos: "名", vi: "con chim", en: "bird", emoji: "🐦", group: "Tranh A", ex: "树上有几只小鸟在唱歌。" },
+          { word: "鸭", hv: "Áp", pos: "名", vi: "con vịt", en: "duck", emoji: "🦆", group: "Tranh B", ex: "小鸭子在河里游泳。" },
+          { word: "药", hv: "Dược", pos: "名", vi: "thuốc chữa bệnh", en: "medicine", emoji: "💊", group: "Tranh B", ex: "感冒了要按时吃药。" },
+          { word: "羊", hv: "Dương", pos: "名", vi: "con cừu, con dê", en: "sheep; goat", emoji: "🐑", group: "Tranh B", ex: "山坡上有一群白羊。" },
+          { word: "月", hv: "Nguyệt", pos: "名", vi: "mặt trăng, tháng", en: "moon; month", emoji: "🌙", group: "Tranh B", ex: "晚上天上挂着弯弯的月亮。" },
+          { word: "云", hv: "Vân", pos: "名", vi: "đám mây", en: "cloud", emoji: "☁️", group: "Tranh B", ex: "蓝天上飘着几朵白云。" },
+          { word: "裙子", hv: "Quần tử", pos: "名", vi: "cái váy", en: "skirt", emoji: "👗", group: "Tranh B", ex: "玛丽今天穿了一条花裙子。" },
+          { word: "花儿", hv: "Hoa nhi", pos: "名", vi: "bông hoa", en: "flower", emoji: "🌸", group: "Tranh B", ex: "公园里的花儿都开了。" },
+          { word: "寄", hv: "Ký", pos: "动", vi: "gửi (thư, bưu phẩm)", en: "send; post", emoji: "📮", group: "Bài đọc", ex: "王老师去邮局寄信。" },
+          { word: "一起", hv: "Nhất khởi", pos: "副", vi: "cùng nhau", en: "together", emoji: "👫", group: "Bài đọc", ex: "我们在一起说汉语、聊天。" }
+        ],
+        patterns: [
+          { pattern: "A + 不去 + 地点1，去 + 地点2", vi: "A không đi nơi 1, mà đi nơi 2.", ex: "女孩不去银行，去邮局寄信。", exVi: "Cô bé không đi ngân hàng, mà đi bưu điện gửi thư." },
+          { pattern: "在 + 一起 + V", vi: "Ở cùng nhau làm gì.", ex: "我们在一起说汉语。", exVi: "Chúng em ở cùng nhau nói tiếng Hán." }
+        ],
+        questions: [
+          "1. 星期天男孩、女孩、老人、小狗、麦克和玛丽各自去哪儿？",
+          "2. 玛丽和她的中国朋友在一起说英语还是说汉语？"
+        ],
+        exercises: [
+          { q: "根据课文：星期天女孩去哪儿？", options: ["邮局", "银行", "天安门", "学校"], ans: "邮局", exp: "Bài khóa viết: 女孩不去银行，去邮局寄信." },
+          { q: "对话理解：玛丽和她的中国朋友在一起说什么语言？", options: ["汉语", "英语", "法语", "日语"], ans: "汉语", exp: "Mary trả lời thầy Vương: 不，我们说汉语。" },
+          { q: "看图识音：拼音“xiàng”对应的动物是（ ）。", options: ["象", "虾", "羊", "鸭"], ans: "象", exp: "「象 (xiàng)」 nghĩa là con voi." }
+        ]
+      },
+      {
+        id: 3, code: "第三课", topic: "Phát âm z/c/s/zh/ch/sh/r & Học Võ thuật",
+        title: "第三课 《学武术》", viTitle: "Bài 3: Học Võ thuật (Âm đầu lưỡi z/c/s & cuốn lưỡi zh/ch/sh/r)",
+        summary: "Luyện phát âm cặp thanh mẫu z/c/s và zh/ch/sh/r cùng vận mẫu w- (wa, wo, wai, wei, wan, wen, wang). Kể chuyện Mike học võ thuật với thầy Trương: 'Không nghiêm túc thì khó, nghiêm túc thì không khó'; hội thoại vui đi nhờ xe đổi tiền Đô la Mỹ và Bảng Anh.",
+        retellTitle: "看图说话：学武术",
+        retell: [
+          { zh: "这是麦克，那是张老师。麦克学习武术，很认真。张老师是他的武术老师。", vi: "Đây là Mike, kia là thầy Trương. Mike học võ thuật, rất chăm chỉ. Thầy Trương là thầy dạy võ của anh ấy." },
+          { zh: "玛丽来了，她问张老师学武术难不难。张老师说：“难，也不难。”玛丽不懂，张老师说：“不认真学就难，认真学就不难。”", vi: "Mary tới, cô hỏi thầy Trương học võ thuật có khó không. Thầy Trương đáp: 'Khó, mà cũng không khó.' Mary không hiểu, thầy Trương giải thích: 'Không chăm chỉ học thì khó, chăm chỉ học thì không khó.'" },
+          { zh: "玛丽懂了。她说：“张老师，我也要学习武术，认真学，欢迎吗？”张老师说：“欢迎！欢迎！”", vi: "Mary hiểu ra. Cô nói: 'Thầy Trương ơi, em cũng muốn học võ thuật, học nghiêm túc ạ, thầy hoan nghênh không?' Thầy Trương nói: 'Hoan nghênh! Hoan nghênh!'" }
+        ],
+        dialogueTitle: "对话：美元换英镑，英镑换美元",
+        dialogue: [
+          { spk: "玛丽", zh: "麦克，等一会儿！你开车去哪儿？我也去银行，坐你的车一起去，好吗？", vi: "Mike, đợi một chút! Cậu lái xe đi đâu đấy? Tớ cũng đi ngân hàng, đi nhờ xe cậu cùng đi nhé?" },
+          { spk: "麦克", zh: "欢迎，欢迎！请上车吧。你去银行做什么？我去换钱，美元换英镑。", vi: "Hoan nghênh, hoan nghênh! Mời lên xe đi. Cậu đi ngân hàng làm gì? Tớ đi đổi tiền, Đô la Mỹ đổi sang Bảng Anh." },
+          { spk: "玛丽", zh: "我也换钱，英镑换美元。", vi: "Tớ cũng đổi tiền, Bảng Anh đổi sang Đô la Mỹ." },
+          { spk: "麦克", zh: "我们不去银行，回学校吧！你的英镑给我，我的美元给你，不是很好吗？", vi: "Chúng ta không đi ngân hàng nữa, về trường thôi! Bảng Anh của cậu đưa tớ, Đô la Mỹ của tớ đưa cậu, chẳng phải rất tốt sao?" }
+        ],
+        vocab: [
+          { word: "走", hv: "Tẩu", pos: "动", vi: "đi bộ, rời đi", en: "walk; go", emoji: "🚶", group: "Tranh A", ex: "他每天走路去学校上课。" },
+          { word: "坐", hv: "Tọa", pos: "动", vi: "ngồi", en: "sit", emoji: "🪑", group: "Tranh A", ex: "请进，请坐！" },
+          { word: "站", hv: "Trạm", pos: "动", vi: "đứng", en: "stand", emoji: "🧍", group: "Tranh A", ex: "同学们都站在操场上。" },
+          { word: "船", hv: "Thuyền", pos: "名", vi: "con thuyền, tàu thủy", en: "boat; ship", emoji: "⛵", group: "Tranh A", ex: "湖面上有一只小船。" },
+          { word: "伞", hv: "Tản", pos: "名", vi: "cái ô, cây dù", en: "umbrella", emoji: "☂️", group: "Tranh A", ex: "下雨了，快把伞打开。" },
+          { word: "蛇", hv: "Xà", pos: "名", vi: "con rắn", en: "snake", emoji: "🐍", group: "Tranh A", ex: "草丛里有一条小蛇。" },
+          { word: "书", hv: "Thư", pos: "名", vi: "quyển sách", en: "book", emoji: "📖", group: "Tranh A", ex: "桌子上放着一本汉语书。" },
+          { word: "睡", hv: "Thụy", pos: "动", vi: "ngủ", en: "sleep", emoji: "😴", group: "Tranh A", ex: "他太累了，躺在床上睡着了。" },
+          { word: "蛙", hv: "Oa", pos: "名", vi: "con ếch", en: "frog", emoji: "🐸", group: "Tranh B", ex: "池塘里有一只绿色的青蛙。" },
+          { word: "碗", hv: "Uyển", pos: "名", vi: "cái bát, chén", en: "bowl", emoji: "🥣", group: "Tranh B", ex: "他吃了一大碗米饭。" },
+          { word: "网", hv: "Võng", pos: "名", vi: "cái lưới, mạng", en: "net", emoji: "🕸️", group: "Tranh B", ex: "渔夫正在河边撒网打鱼。" },
+          { word: "武术", hv: "Võ thuật", pos: "名", vi: "võ thuật", en: "martial arts", emoji: "🥋", group: "Bài đọc", ex: "麦克跟张老师学习中国武术。" },
+          { word: "认真", hv: "Nhận chân", pos: "形", vi: "nghiêm túc, chăm chỉ", en: "conscientious; serious", emoji: "✍️", group: "Bài đọc", ex: "学习汉语一定要认真。" },
+          { word: "开车", hv: "Khai xa", pos: "动", vi: "lái xe ô tô", en: "drive a car", emoji: "🚗", group: "Bài đọc", ex: "麦克开车去银行换钱。" },
+          { word: "上车", hv: "Thượng xa", pos: "动", vi: "lên xe", en: "get in a car", emoji: " boarding", group: "Bài đọc", ex: "欢迎，欢迎！请上车吧。" }
+        ],
+        patterns: [
+          { pattern: "不 + Adj/V + 就……，Adj/V + 就不……", vi: "Không... thì..., còn... thì không...", ex: "不认真学就难，认真学就不难。", exVi: "Không chăm chỉ học thì khó, chăm chỉ học thì không khó." },
+          { pattern: "……，不是很好吗？", vi: "..., chẳng phải rất tốt sao? (câu hỏi phản vấn khẳng định).", ex: "你的英镑给我，我的美元给你，不是很好吗？", exVi: "Bảng Anh của cậu đưa tớ, Đô la Mỹ của tớ đưa cậu, chẳng phải rất tốt sao?" }
+        ],
+        questions: [
+          "1. 张老师说学武术难不难？为什么？",
+          "2. 麦克和玛丽去银行各要换什么钱？为什么后来他们不去银行了？"
+        ],
+        exercises: [
+          { q: "根据课文：张老师说学武术“（ ）”。", options: ["不认真学就难，认真学就不难", "一点儿也不难", "谁也学不会", "太难了，别学了"], ans: "不认真学就难，认真学就不难", exp: "Thầy Trương nhấn mạnh thái độ học tập nghiêm túc quyết định độ khó dễ." },
+          { q: "对话幽默：麦克和玛丽最后不去银行了，因为（ ）。", options: ["两人正好可以直接互相交换美元和英镑", "银行今天关门了", "他们忘了带钱", "汽车坏了"], ans: "两人正好可以直接互相交换美元和英镑", exp: "Mike muốn đổi USD lấy GBP, Mary muốn đổi GBP lấy USD nên hai người tự đổi cho nhau." },
+          { q: "语音识词：拼音“wǎn”对应的日常用品是（ ）。", options: ["碗", "网", "蛙", "袜"], ans: "碗", exp: "「碗 (wǎn)」 nghĩa là cái bát." }
+        ]
+      },
+      {
+        id: 4, code: "第四课", topic: "Món ăn chính, Đồ ăn vặt Trung Hoa & Nhà ăn",
+        title: "第四课 《在食堂》", viTitle: "Bài 4: Ở nhà ăn (Món chính, Đồ ăn vặt truyền thống & Đồ ăn nhanh)",
+        summary: "Học từ vựng món ăn chính (cơm, màn thầu, sủi cảo, bánh bao, mì, hoa quyển, canh, bia), đồ ăn vặt truyền thống (quẩy, bánh nhân, bánh tráng nướng, bánh nếp, bánh trôi/nguyên tiêu, hoành thánh, quẩy thừng, bánh chưng ú) và đồ ăn nhanh phương Tây. Kể chuyện bữa trưa ở nhà ăn của Mike và Mary.",
+        retellTitle: "看图说话：在食堂",
+        retell: [
+          { zh: "下课了，玛丽和麦克去食堂吃饭。玛丽吃了一碗米饭、两条鱼。她喝鸡蛋汤，不喝啤酒，因为她觉得啤酒不好喝。", vi: "Tan học rồi, Mary và Mike đi nhà ăn ăn cơm. Mary ăn một bát cơm, hai con cá. Cô uống canh trứng gà, không uống bia vì thấy bia không ngon." },
+          { zh: "麦克很饿，他吃了一碗面条儿、五个饺子、三个馒头和两个包子。他不喝鸡蛋汤，他喝啤酒。玛丽和麦克都喜欢吃中国饭。", vi: "Mike rất đói, anh ăn một bát mì, năm cái sủi cảo, ba cái màn thầu và hai cái bánh bao. Anh không uống canh trứng gà mà uống bia. Cả Mary và Mike đều thích ăn cơm Trung Quốc." }
+        ],
+        dialogueTitle: "对话：元宵就是汤圆！",
+        dialogue: [
+          { spk: "玛丽", zh: "麦克，来中国以后你喜欢吃中国小吃吗？", vi: "Mike, từ khi sang Trung Quốc cậu có thích ăn đồ ăn vặt Trung Quốc không?" },
+          { spk: "麦克", zh: "很喜欢。我常常去小吃店吃馄饨、馅儿饼、年糕、麻花儿……", vi: "Rất thích. Tớ thường đến quán ăn vặt ăn hoành thánh, bánh nhân, bánh nếp, bánh quẩy thừng..." },
+          { spk: "玛丽", zh: "我喜欢吃油条、烙饼、粽子和元宵……咱们去小吃店吃元宵吧！", vi: "Tớ thích ăn quẩy, bánh tráng nướng, bánh chưng ú và bánh trôi... Chúng ta đi quán ăn vặt ăn bánh nguyên tiêu (yuánxiāo) đi!" },
+          { spk: "麦克", zh: "我不吃元宵，我要吃汤圆。", vi: "Tớ không ăn nguyên tiêu, tớ muốn ăn bánh trôi (tāngyuán)." },
+          { spk: "玛丽", zh: "傻瓜，元宵就是汤圆！", vi: "Đồ ngốc, nguyên tiêu chính là bánh trôi đấy!" }
+        ],
+        vocab: [
+          { word: "米饭", hv: "Mễ phạn", pos: "名", vi: "cơm trắng", en: "cooked rice", emoji: "🍚", group: "Tranh A", ex: "玛丽在食堂吃了一碗米饭。" },
+          { word: "馒头", hv: "Màn đầu", pos: "名", vi: "bánh màn thầu (không nhân)", en: "steamed bun", emoji: "🥟", group: "Tranh A", ex: "中国北方人主食爱吃馒头。" },
+          { word: "饺子", hv: "Giảo tử", pos: "名", vi: "bánh sủi cảo", en: "dumplings", emoji: "🥟", group: "Tranh A", ex: "春节的时候中国人喜欢吃饺子。" },
+          { word: "包子", hv: "Bao tử", pos: "名", vi: "bánh bao (có nhân)", en: "steamed stuffed bun", emoji: "🥯", group: "Tranh A", ex: "早饭我吃了两个肉包子。" },
+          { word: "面条儿", hv: "Diện điều nhi", pos: "名", vi: "mì sợi", en: "noodles", emoji: "🍜", group: "Tranh A", ex: "生日那天一般要吃长寿面条儿。" },
+          { word: "油条", hv: "Du điều", pos: "名", vi: "bánh quẩy chiên", en: "deep-fried twisted dough sticks", emoji: "🥖", group: "Tranh B", ex: "豆浆和油条是中国经典的早餐。" },
+          { word: "馅儿饼", hv: "Hãm nhi bỉnh", pos: "名", vi: "bánh rán nhân thịt/rau", en: "meat pie", emoji: "🥧", group: "Tranh B", ex: "中国人说“天上不会掉馅儿饼”。" },
+          { word: "年糕", hv: "Niên cao", pos: "名", vi: "bánh tổ, bánh gạo nếp", en: "New Year cake", emoji: "🍘", group: "Tranh B", ex: "过年吃年糕寓意“年年高”。" },
+          { word: "元宵", hv: "Nguyên tiêu", pos: "名", vi: "bánh trôi (miền Bắc gọi là 元宵)", en: "sweet dumplings", emoji: "🍡", group: "Tranh B", ex: "正月十五元宵节大家都要吃元宵。" },
+          { word: "馄饨", hv: "Hồn đồn", pos: "名", vi: "hoành thánh, vằn thắn", en: "wonton", emoji: "🍲", group: "Tranh B", ex: "一碗热腾腾的馄饨真好吃。" },
+          { word: "粽子", hv: "Tống tử", pos: "名", vi: "bánh ú tro, bánh chưng", en: "rice dumpling wrapped in reed leaves", emoji: "🍙", group: "Tranh B", ex: "端午节人们都要吃粽子。" },
+          { word: "汉堡包", hv: "Hán bảo bao", pos: "名", vi: "bánh hamburger", en: "hamburger", emoji: "🍔", group: "Bài đọc", ex: "麦当劳里卖汉堡包和薯条。" },
+          { word: "小吃", hv: "Tiểu ngật", pos: "名", vi: "đồ ăn vặt, món ăn nhẹ đặc sản", en: "snack", emoji: "🍢", group: "Bài đọc", ex: "北京有很多著名的传统小吃。" },
+          { word: "傻瓜", hv: "Sỏa qua", pos: "名", vi: "đồ ngốc, ngốc nghếch", en: "fool", emoji: "😜", group: "Bài đọc", ex: "傻瓜，元宵就是汤圆！" }
+        ],
+        patterns: [
+          { pattern: "A + 就是 + B", vi: "A chính là B (đồng nhất hai tên gọi).", ex: "傻瓜，元宵就是汤圆！", exVi: "Đồ ngốc, nguyên tiêu chính là bánh trôi đấy!" },
+          { pattern: "天上不会掉馅儿饼", vi: "Trên trời không tự dưng rơi bánh nhân xuống (không có gì miễn phí mà có).", ex: "凡事都要靠自己努力，天上不会掉馅儿饼。", exVi: "Mọi việc đều phải dựa vào nỗ lực của bản thân, trên trời không tự dưng rơi bánh xuống đâu." }
+        ],
+        questions: [
+          "1. 在食堂里，玛丽和麦克各自吃了什么、喝了什么？",
+          "2. 中国人常说“天上不会掉馅儿饼”是什么意思？",
+          "3. 你知道元宵和汤圆有什么关系吗？"
+        ],
+        exercises: [
+          { q: "根据课文：在食堂里，麦克因为很饿，一共吃了（ ）。", options: ["一碗面条儿、五个饺子、三个馒头和两个包子", "一碗米饭和两条鱼", "汉堡包和三明治", "油条和馄饨"], ans: "一碗面条儿、五个饺子、三个馒头和两个包子", exp: "Mike ăn rất nhiều món tinh bột trong bữa trưa." },
+          { q: "文化常识：中国传统节日“端午节”吃粽子，“元宵节”吃（ ）。", options: ["元宵（汤圆）", "月饼", "汉堡包", "三明治"], ans: "元宵（汤圆）", exp: "Tết Nguyên tiêu (Rằm tháng Giêng) ăn bánh trôi 元宵/汤圆." },
+          { q: "谚语理解：“天上不会掉馅儿饼”的意思是（ ）。", options: ["不努力就不会白白得到好处", "天上有很多好吃的饼", "馅儿饼太贵了买不起", "下雨的时候不要出门"], ans: "不努力就不会白白得到好处", exp: "Không có miếng ăn miễn phí từ trên trời rơi xuống." }
+        ]
+      },
+      {
+        id: 5, code: "第五课", topic: "Bát đũa, Trái cây & Mua bán tính tiền",
+        title: "第五课 《买水果》", viTitle: "Bài 5: Mua hoa quả (Bộ đồ ăn, Các loại quả & Giao dịch mua bán)",
+        summary: "Từ vựng bộ đồ ăn (bát, đĩa to, đĩa nhỏ, đũa, thìa, dao, nĩa, đồ khui nắp chai) và 8 loại trái cây (táo, quýt, lê, đào, nho, dâu tây, chuối, dưa hấu). Kể chuyện Mary và Mike đi mua hoa quả, tính tiền cân nặng và tiền trả lại; hội thoại Mike phân vân không biết chọn quả nào vì quả nào cũng thích.",
+        retellTitle: "看图说话：买水果",
+        retell: [
+          { zh: "玛丽和麦克在水果店。苹果两块四一斤，葡萄两块五一斤，橘子一块八一斤，草莓三块一斤，香蕉四块一斤，西瓜一块四一斤，梨两块一斤，桃两块二一斤。", vi: "Mary và Mike ở cửa hàng hoa quả. Táo 2 tệ 4 một cân, nho 2 tệ 5, quýt 1 tệ 8, dâu tây 3 tệ, chuối 4 tệ, dưa hấu 1 tệ 4, lê 2 tệ, đào 2 tệ 2 một cân." },
+          { zh: "玛丽买了两斤香蕉和一斤半葡萄，一共是十一块七毛五。玛丽给售货员十二块，售货员找她两毛五。", vi: "Mary mua hai cân chuối và một cân rưỡi nho, tổng cộng 11 tệ 7 hào 5 xu. Mary đưa nhân viên bán hàng 12 tệ, nhân viên trả lại cô 2 hào 5 xu." },
+          { zh: "水果太多，麦克不知道买什么水果，他要想一会儿再决定。", vi: "Hoa quả nhiều quá, Mike không biết mua quả gì, anh phải nghĩ một lát rồi mới quyết định." }
+        ],
+        dialogueTitle: "对话：这儿的水果我都喜欢！",
+        dialogue: [
+          { spk: "售货员", zh: "这些水果都是新来的，很新鲜。二位要点儿什么？", vi: "Mấy loại hoa quả này đều mới nhập về, rất tươi ngon. Hai vị muốn lấy chút gì ạ?" },
+          { spk: "玛丽", zh: "给我来一斤香蕉、一斤半葡萄。给你十二块。", vi: "Lấy cho tôi một cân chuối, một cân rưỡi nho. Gửi chị 12 tệ." },
+          { spk: "售货员", zh: "这把香蕉两斤，行不行？一共十一块七毛五，找您两毛五，请点一点。", vi: "Nải chuối này hai cân, được không ạ? Tổng cộng 11 tệ 7 hào 5 xu, trả lại quý khách 2 hào 5 xu, mời kiểm tra lại." },
+          { spk: "麦克", zh: "这儿的水果真多，我不知道买什么好了。这儿的水果我都喜欢！怎么办？", vi: "Hoa quả ở đây nhiều thật, tớ không biết mua gì cho phải. Hoa quả ở đây tớ đều thích cả! Làm sao đây?" }
+        ],
+        vocab: [
+          { word: "盘子", hv: "Bàn tử", pos: "名", vi: "cái đĩa (to)", en: "plate; dish", emoji: "🍽️", group: "Tranh A", ex: "炒好的菜要盛在盘子里。" },
+          { word: "碟子", hv: "Điệp tử", pos: "名", vi: "đĩa nhỏ (đựng gia vị)", en: "small dish; saucer", emoji: "🥣", group: "Tranh A", ex: "小碟子里放着醋和调料。" },
+          { word: "筷子", hv: "Khoái tử", pos: "名", vi: "đôi đũa", en: "chopsticks", emoji: "🥢", group: "Tranh A", ex: "中国人吃饭习惯用筷子。" },
+          { word: "勺", hv: "Thược", pos: "名", vi: "cái thìa, cái muỗng", en: "spoon; ladle", emoji: "🥄", group: "Tranh A", ex: "喝汤的时候要用勺。" },
+          { word: "起子", hv: "Khởi tử", pos: "名", vi: "đồ khui nắp chai", en: "bottle opener", emoji: "🍾", group: "Tranh A", ex: "用起子把啤酒瓶盖儿打开。" },
+          { word: "苹果", hv: "Bình quả", pos: "名", vi: "quả táo", en: "apple", emoji: "🍎", group: "Tranh B", ex: "苹果两块四毛钱一斤。" },
+          { word: "橘子", hv: "Quất tử", pos: "名", vi: "quả quýt", en: "tangerine; mandarin", emoji: "🍊", group: "Tranh B", ex: "橘子吃起来酸酸甜甜的。" },
+          { word: "梨", hv: "Lê", pos: "名", vi: "quả lê", en: "pear", emoji: "🍐", group: "Tranh B", ex: "秋天多吃梨对嗓子好。" },
+          { word: "葡萄", hv: "Bồ đào", pos: "名", vi: "quả nho", en: "grapes", emoji: "🍇", group: "Tranh B", ex: "玛丽买了一斤半新鲜葡萄。" },
+          { word: "草莓", hv: "Thảo môi", pos: "名", vi: "quả dâu tây", en: "strawberry", emoji: "🍓", group: "Tranh B", ex: "红红的草莓非常漂亮。" },
+          { word: "香蕉", hv: "Hương tiêu", pos: "名", vi: "quả chuối", en: "banana", emoji: "🍌", group: "Tranh B", ex: "这一把香蕉正好两斤。" },
+          { word: "西瓜", hv: "Tây qua", pos: "名", vi: "quả dưa hấu", en: "watermelon", emoji: "🍉", group: "Tranh B", ex: "夏天吃冰西瓜最解暑。" },
+          { word: "决定", hv: "Quyết định", pos: "动/名", vi: "quyết định", en: "decide; decision", emoji: "🤔", group: "Bài đọc", ex: "他想了一会儿才决定买什么。" },
+          { word: "新鲜", hv: "Tân tiên", pos: "形", vi: "tươi mới, tươi ngon", en: "fresh", emoji: "✨", group: "Bài đọc", ex: "这些水果都是今天刚到的，很新鲜。" }
+        ],
+        patterns: [
+          { pattern: "……，想一会儿再 + V", vi: "..., nghĩ một lát rồi mới...", ex: "他不知道买什么水果，他要想一会儿再决定。", exVi: "Anh ấy không biết mua hoa quả gì, anh phải nghĩ một lát rồi mới quyết định." },
+          { pattern: "喜欢 + 什么 + 就 + 买 + 什么", vi: "Thích cái gì thì mua cái đó (đại từ nghi vấn phiếm chỉ).", ex: "你喜欢吃什么水果就买什么水果，快决定吧！", exVi: "Cậu thích ăn hoa quả gì thì mua hoa quả đó, mau quyết định đi!" }
+        ],
+        questions: [
+          "1. 吃米饭、喝汤、开啤酒瓶盖儿分别用什么工具？",
+          "2. 玛丽一共花了多少钱？她给售货员多少钱，售货员找她多少钱？"
+        ],
+        exercises: [
+          { q: "算数计算：香蕉4元一斤，葡萄2.5元一斤，买两斤香蕉和一斤半葡萄一共需要（ ）。", options: ["11.75元（十一块七毛五）", "12元", "10.5元", "9.25元"], ans: "11.75元（十一块七毛五）", exp: "2×4 + 1.5×2.5 = 8 + 3.75 = 11.75 tệ." },
+          { q: "日常用具：打开啤酒瓶盖儿需要用的工具是（ ）。", options: ["起子", "筷子", "碟子", "勺"], ans: "起子", exp: "「起子」 nghĩa là đồ mở nắp chai." },
+          { q: "量词搭配：水果店里“这（ ）香蕉正好两斤”。", options: ["把", "本", "条", "张"], ans: "把", exp: "Một nải chuối dùng lượng từ 「把」 (yì bǎ xiāngjiāo)." }
+        ]
+      },
+      {
+        id: 6, code: "第六课", topic: "Đồ dùng sinh hoạt, Bàn ghế & Diễn tả bằng động tác",
+        title: "第六课 《买鸡蛋》", viTitle: "Bài 6: Mua trứng gà (Đồ gia dụng, Bàn ghế & Ngôn ngữ cơ thể)",
+        summary: "Từ vựng đồ sinh hoạt (khăn giấy hộp, giấy vệ sinh, cốc, ấm trà, ấm đun nước, phích nước, giỏ, tăm) và bàn ghế nội thất (bàn, ghế tựa, ghế đẩu, bàn học, ghế sô-pha, ghế xoay, ghế bập bênh, tủ). Truyện tranh hài hước Mike không biết nói từ 'trứng gà' bằng tiếng Hán nên kêu 'cục tác' rồi vờ rút trứng từ sau mông khiến cô bán hàng cười đau cả bụng; hội thoại Mary đi mua 10 cuộn giấy vệ sinh vì bị đau bụng.",
+        retellTitle: "看图说话：买鸡蛋",
+        retell: [
+          { zh: "麦克去商店买鸡蛋。售货员小姐问他买什么。麦克不会用汉语说鸡蛋，他说：“我买……买……咯咯咯，咯咯咯。”", vi: "Mike đi cửa hàng mua trứng gà. Cô nhân viên bán hàng hỏi anh mua gì. Mike không biết nói trứng gà bằng tiếng Hán, anh nói: 'Tôi mua... mua... cục tác, cục tác.'" },
+          { zh: "售货员看了他的动作，想：“这个外国人想买鸡，”就问：“您要买鸡吗？”", vi: "Nhân viên bán hàng nhìn động tác của anh, nghĩ bụng: 'Người nước ngoài này muốn mua gà', bèn hỏi: 'Anh muốn mua gà ạ?'" },
+          { zh: "麦克摇摇头，再做一个用手从屁股后边儿拿鸡蛋的动作，说：“我要这个！”售货员懂了，她的肚子也笑疼了。", vi: "Mike lắc đầu, lại làm động tác đưa tay ra sau mông lấy quả trứng, nói: 'Tôi muốn cái này!' Nhân viên bán hàng hiểu ra, bụng cô cũng cười đến đau cả lên." }
+        ],
+        dialogueTitle: "对话：为什么又要买十卷手纸？",
+        dialogue: [
+          { spk: "玛丽", zh: "麦克，我去超市买东西，你去不去？", vi: "Mike, tớ đi siêu thị mua đồ, cậu có đi không?" },
+          { spk: "麦克", zh: "对了，我也要去超市买一个暖壶。我宿舍里那个新暖壶是我同屋的。", vi: "Đúng rồi, tớ cũng muốn đi siêu thị mua một cái phích nước nóng. Cái phích mới trong ký túc xá của tớ là của bạn cùng phòng." },
+          { spk: "玛丽", zh: "我要买一把水壶、一把茶壶、一盒面巾纸、一卷手纸……", vi: "Tớ muốn mua một cái ấm đun nước, một cái ấm trà, một hộp khăn giấy, một cuộn giấy vệ sinh..." },
+          { spk: "麦克", zh: "手纸？上星期我看见你刚买了十卷手纸，怎么还要买？", vi: "Giấy vệ sinh á? Tuần trước tớ thấy cậu vừa mua mười cuộn giấy vệ sinh, sao lại phải mua nữa?" },
+          { spk: "玛丽", zh: "唉！最近我在拉肚子呢。", vi: "Haizz! Gần đây tớ đang bị đau bụng tiêu chảy đấy." }
+        ],
+        vocab: [
+          { word: "面巾纸", hv: "Diện cân chỉ", pos: "名", vi: "khăn giấy ăn, giấy lau mặt", en: "facial tissue", emoji: "🧻", group: "Tranh A", ex: "吃饭擦嘴要用干净的面巾纸。" },
+          { word: "手纸", hv: "Thủ chỉ", pos: "名", vi: "giấy vệ sinh", en: "toilet paper", emoji: "🧻", group: "Tranh A", ex: "玛丽上星期刚买了十卷手纸。" },
+          { word: "茶壶", hv: "Trà hồ", pos: "名", vi: "ấm pha trà", en: "teapot", emoji: "🫖", group: "Tranh A", ex: "爷爷喜欢用紫砂茶壶泡茶。" },
+          { word: "暖壶", hv: "Noãn hồ", pos: "名", vi: "phích nước nóng, bình thủy", en: "thermos flask", emoji: "🌡️", group: "Tranh A", ex: "麦克去超市买了一个新暖壶。" },
+          { word: "牙签儿", hv: "Nha thiêm nhi", pos: "名", vi: "tăm xỉa răng", en: "toothpick", emoji: "🥢", group: "Tranh A", ex: "吃完饭有的人喜欢用牙签儿剔牙。" },
+          { word: "凳子", hv: "Đắng tử", pos: "名", vi: "ghế đẩu (không có tựa lưng)", en: "stool", emoji: "🪑", group: "Tranh B", ex: "椅子有靠背，凳子没有靠背。" },
+          { word: "沙发", hv: "Sa phát", pos: "名", vi: "ghế sô-pha", en: "sofa", emoji: "🛋️", group: "Tranh B", ex: "客厅里放着一套舒服的沙发。" },
+          { word: "转椅", hv: "Chuyển ỷ", pos: "名", vi: "ghế xoay văn phòng", en: "swivel chair", emoji: "💺", group: "Tranh B", ex: "电脑桌前面放着一把转椅。" },
+          { word: "摇椅", hv: "Dao ỷ", pos: "名", vi: "ghế bập bênh", en: "rocking chair", emoji: "🪑", group: "Tranh B", ex: "老人喜欢躺在摇椅上晒太阳。" },
+          { word: "柜子", hv: "Quỹ tử", pos: "名", vi: "cái tủ", en: "cupboard; cabinet", emoji: "🗄️", group: "Tranh B", ex: "衣服都整整齐齐地放在柜子里。" },
+          { word: "动作", hv: "Động tác", pos: "名", vi: "động tác, cử chỉ", en: "action; gesture", emoji: "🤸", group: "Bài đọc", ex: "麦克用有趣的动作向售货员解释。" },
+          { word: "屁股", hv: "Thí cổ", pos: "名", vi: "cái mông", en: "buttock", emoji: "🍑", group: "Bài đọc", ex: "他做了一个从屁股后边拿鸡蛋的动作。" },
+          { word: "拉肚子", hv: "Lạp đỗ tử", pos: "动", vi: "đau bụng tiêu chảy", en: "have diarrhoea", emoji: "🤢", group: "Bài đọc", ex: "吃了不干净的东西容易拉肚子。" }
+        ],
+        patterns: [
+          { pattern: "从 + 方位/处所 + 看", vi: "Nhìn từ góc độ / động tác... mà xét.", ex: "从他的动作看，他想买鸡。", exVi: "Nhìn từ động tác của anh ấy thì anh ấy muốn mua gà." },
+          { pattern: "……，怎么还要 + V？", vi: "..., sao vẫn còn phải... thế?", ex: "上星期刚买了十卷手纸，怎么还要买？", exVi: "Tuần trước vừa mua 10 cuộn giấy vệ sinh rồi, sao vẫn còn phải mua thế?" }
+        ],
+        questions: [
+          "1. 麦克不会用汉语说“鸡蛋”，他是怎么让售货员明白的？",
+          "2. 玛丽为什么买了很多手纸？"
+        ],
+        exercises: [
+          { q: "根据课文：麦克买鸡蛋时先学鸡叫“咯咯咯”，接着做了一个（ ）的动作。", options: ["用手从屁股后边儿拿鸡蛋", "拍翅膀飞起来", "在地上睡觉", "喝水"], ans: "用手从屁股后边儿拿鸡蛋", exp: "Động tác mô phỏng gà đẻ trứng khiến nhân viên hiểu ngay." },
+          { q: "家具辨析：有靠背的坐具叫“椅子”，没有靠背、可以四面坐的叫“（ ）”。", options: ["凳子", "柜子", "桌子", "茶壶"], ans: "凳子", exp: "「凳子」 là ghế đẩu không có tựa lưng." },
+          { q: "生活常识：用来装开水、保持水温的瓶子叫做“（ ）”。", options: ["暖壶", "茶壶", "杯子", "篮子"], ans: "暖壶", exp: "「暖壶」 nghĩa là phích giữ nhiệt." }
+        ]
+      },
+      {
+        id: 7, code: "第七课", topic: "Đồ dùng học tập, Hành động chân tay & Vỏ chuối trên đường",
+        title: "第七课 《玛丽的箱子》", viTitle: "Bài 7: Chiếc vali của Mary (Văn phòng phẩm, Động tác & Tai nạn vỏ chuối)",
+        summary: "Từ vựng đồ dùng học tập (vở ghi chép, sách giáo khoa, vở bài tập, giấy, bút chì, bút máy, từ điển, bút bi) và 8 động từ chân tay (đá, ngã, giẫm, gõ, ôm, xách, ném, rơi). Truyện tranh Mary xách vali nặng từ bưu điện về trường, vô tình giẫm phải vỏ chuối trượt ngã tung đồ đạc; hội thoại Mike thú nhận miếng vỏ chuối đó chính là do anh vứt!",
+        retellTitle: "看图说话：玛丽的箱子",
+        retell: [
+          { zh: "玛丽的朋友给她寄来一箱子东西。邮局离学校不太远，她想自己提箱子回学校。箱子又大又重，玛丽觉得又累又渴。", vi: "Bạn của Mary gửi cho cô một vali đồ. Bưu điện cách trường không xa lắm, cô định tự xách vali về trường. Vali vừa to vừa nặng, Mary cảm thấy vừa mệt vừa khát." },
+          { zh: "就在这个时候，路上有一块香蕉皮，她没看见，不小心踩在香蕉皮上滑倒了。箱子掉在地上，箱子盖儿也打开了。", vi: "Đúng lúc này, trên đường có một miếng vỏ chuối, cô không nhìn thấy, vô tình giẫm lên vỏ chuối trượt ngã. Chiếc vali rơi xuống đất, nắp vali cũng bật mở." },
+          { zh: "箱子里有很多东西：汉语课本、词典、笔记本、练习本、杂志、纸、信封、伞、磁带、铅笔、钢笔、胶卷儿和照相机。", vi: "Trong vali có rất nhiều đồ: sách giáo khoa tiếng Hán, từ điển, sổ ghi chép, vở bài tập, tạp chí, giấy, phong bì, ô, băng cát-xét, bút chì, bút máy, cuộn phim và máy ảnh." }
+        ],
+        dialogueTitle: "对话：那块香蕉皮是我扔的！",
+        dialogue: [
+          { spk: "麦克", zh: "玛丽，你怎么了？", vi: "Mary, cậu làm sao thế?" },
+          { spk: "玛丽", zh: "我提着箱子从邮局回学校的时候，不小心踩在香蕉皮上滑倒了。", vi: "Lúc tớ xách vali từ bưu điện về trường, vô tình giẫm phải vỏ chuối bị trượt ngã." },
+          { spk: "麦克", zh: "你为什么不叫我跟你一起去？", vi: "Sao cậu không gọi tớ đi cùng?" },
+          { spk: "玛丽", zh: "我没想到箱子那么重。", vi: "Tớ không ngờ chiếc vali lại nặng đến thế." },
+          { spk: "麦克", zh: "真对不起！那块香蕉皮是我扔的！", vi: "Thật xin lỗi! Miếng vỏ chuối đó là do tớ vứt đấy!" }
+        ],
+        vocab: [
+          { word: "笔记本", hv: "Bút ký bản", pos: "名", vi: "vở ghi chép, sổ tay", en: "notebook", emoji: "📓", group: "Tranh A", ex: "上课时同学们都在笔记本上记笔记。" },
+          { word: "词典", hv: "Từ điển", pos: "名", vi: "từ điển", en: "dictionary", emoji: "📕", group: "Tranh A", ex: "遇到生词可以查一查汉英词典。" },
+          { word: "铅笔", hv: "Duyên bút", pos: "名", vi: "bút chì", en: "pencil", emoji: "✏️", group: "Tranh A", ex: "画画儿一般用铅笔。" },
+          { word: "钢笔", hv: "Cương bút", pos: "名", vi: "bút máy, bút mực", en: "fountain pen", emoji: "🖋️", group: "Tranh A", ex: "这支钢笔写起字来很流利。" },
+          { word: "圆珠笔", hv: "Viên châu bút", pos: "名", vi: "bút bi", en: "ball-point pen", emoji: "🖊️", group: "Tranh A", ex: "做练习时我常用圆珠笔。" },
+          { word: "踢", hv: "Thích", pos: "动", vi: "đá (bóng)", en: "kick", emoji: "⚽", group: "Tranh B", ex: "男孩子们喜欢在操场上踢足球。" },
+          { word: "踩", hv: "Thải", pos: "动", vi: "giẫm, đạp lên", en: "step on; trample", emoji: "👟", group: "Tranh B", ex: "玛丽不小心踩在香蕉皮上滑倒了。" },
+          { word: "提", hv: "Đề", pos: "动", vi: "xách (bằng tay)", en: "carry (in hand)", emoji: "🧳", group: "Tranh B", ex: "她从邮局提了一只大箱子回学校。" },
+          { word: "扔", hv: "Nhung", pos: "动", vi: "vứt, ném đi", en: "throw; toss", emoji: "🗑️", group: "Tranh B", ex: "香蕉皮应该扔进垃圾箱，不能乱扔。" },
+          { word: "掉", hv: "Điệu", pos: "动", vi: "rơi, rớt xuống", en: "fall; drop", emoji: "🍂", group: "Tranh B", ex: "箱子掉在地上，东西撒了一地。" },
+          { word: "滑倒", hv: "Hoạt đảo", pos: "动", vi: "trượt ngã", en: "slip and fall", emoji: "🤕", group: "Bài đọc", ex: "雨天路滑，走路小心别滑倒。" },
+          { word: "没想到", hv: "Một tưởng đáo", pos: "动", vi: "không ngờ tới", en: "unexpected", emoji: "😮", group: "Bài đọc", ex: "我没想到这只箱子这么重。" }
+        ],
+        patterns: [
+          { pattern: "A + 离 + B + 不太远 / 很近", vi: "A cách B không xa lắm / rất gần.", ex: "邮局离学校不太远，她想自己提箱子回学校。", exVi: "Bưu điện cách trường không xa lắm, cô định tự xách vali về trường." },
+          { pattern: "没想到 + Câu", vi: "Không ngờ rằng...", ex: "我没想到箱子那么重。", exVi: "Tớ không ngờ chiếc vali lại nặng đến thế." }
+        ],
+        questions: [
+          "1. 玛丽为什么会滑倒？她的箱子里装了哪些东西？",
+          "2. 麦克听到玛丽滑倒后为什么说“真对不起”？"
+        ],
+        exercises: [
+          { q: "根据课文：玛丽从邮局回学校时之所以滑倒，是因为（ ）。", options: ["不小心踩在香蕉皮上", "鞋带儿松了", "有人推了她一下", "天黑看不见路"], ans: "不小心踩在香蕉皮上", exp: "Cô giẫm phải vỏ chuối trên đường nên trượt ngã." },
+          { q: "对话真相：让玛丽滑倒的那块香蕉皮是谁扔的？", options: ["麦克", "王老师", "邮局工作人员", "小狗"], ans: "麦克", exp: "Cuối hội thoại Mike thú nhận: 那块香蕉皮是我扔的！" },
+          { q: "动词搭配：用手拎着箱子走路叫做“（ ）箱子”。", options: ["提", "踢", "踩", "敲"], ans: "提", exp: "「提箱子」 nghĩa là xách vali." }
+        ]
+      },
+      {
+        id: 8, code: "第八课", topic: "Quần áo bốn mùa & Giặt giũ",
+        title: "第八课 《玛丽洗衣服》", viTitle: "Bài 8: Mary giặt quần áo (Trang phục bốn mùa & Chuyện giặt đồ)",
+        summary: "Từ vựng quần áo lót và mùa hè (áo sơ mi, quần đùi/lót, tất, quần dài, quần soóc, áo ba lỗ, váy, khăn tay) và trang phục thu đông/truyền thống (áo len, áo khoác, áo phao lông vũ, com-lê, áo Tôn Trung Sơn, sườn xám, áo khoác gió, khăn quàng cổ). Kể chuyện Chủ nhật Mary giặt cả tuần quần áo và phơi ngoài sân; hội thoại vui về quần áo cotton co rút và áo sơ mi trắng của Mike bị nhuộm loang màu.",
+        retellTitle: "看图说话：玛丽洗衣服",
+        retell: [
+          { zh: "今天是星期日，学校不上课。玛丽没休息，她要洗一个星期的脏衣服。她用了一个半小时，洗了很多衣服。", vi: "Hôm nay là Chủ nhật, trường không lên lớp. Mary không nghỉ ngơi, cô muốn giặt quần áo bẩn của cả một tuần. Cô mất một tiếng rưỡi để giặt rất nhiều quần áo." },
+          { zh: "宿舍外边儿有一根晾衣服的绳子。她的衣服都晾在这根绳子上：有一件衬衫、一条裤衩儿、一件背心儿、一条裙子、一双袜子、一条浅色长裤、一条深色短裤和一块手绢儿。", vi: "Bên ngoài ký túc xá có một sợi dây phơi quần áo. Quần áo của cô đều phơi trên dây này: một chiếc áo sơ mi, một chiếc quần đùi, một áo ba lỗ, một chân váy, một đôi tất, một quần dài sáng màu, một quần soóc tối màu và một chiếc khăn tay." },
+          { zh: "宿舍外边儿的太阳很好，这些湿衣服很快就会晾干的。", vi: "Nắng bên ngoài ký túc xá rất đẹp, những bộ quần áo ướt này sẽ nhanh chóng được phơi khô thôi." }
+        ],
+        dialogueTitle: "对话：白衬衫变成黑花衬衫",
+        dialogue: [
+          { spk: "麦克", zh: "玛丽，这些是你的衣服吗？那么瘦小，你能穿吗？", vi: "Mary, mấy bộ này là quần áo của cậu à? Nhỏ bé thế kia, cậu mặc vừa không?" },
+          { spk: "玛丽", zh: "能穿呀！我的衣服都是纯棉的，下水以后有点儿缩水，不过它们的弹力很好。怎么？你是在说我太胖了吗？", vi: "Mặc vừa chứ! Quần áo của tớ đều là cotton nguyên chất, ngâm nước xong hơi co lại một chút, nhưng độ co giãn rất tốt. Sao nào? Cậu đang chê tớ béo quá đấy à?" },
+          { spk: "麦克", zh: "不，不，不，我不是那个意思！你看我穿的这件白衬衫是昨天刚洗的。", vi: "Không, không, không, tớ không có ý đó! Cậu xem chiếc áo sơ mi trắng tớ đang mặc hôm qua vừa giặt xong." },
+          { spk: "玛丽", zh: "白衬衫？这不是黑的花衬衫吗？", vi: "Áo sơ mi trắng á? Đây chẳng phải áo sơ mi hoa màu đen sao?" },
+          { spk: "麦克", zh: "唉！那是跟我的一条黑裤子一起洗，染花的。", vi: "Haizz! Là do giặt chung với một chiếc quần đen của tớ nên bị phai màu loang lổ đấy." }
+        ],
+        vocab: [
+          { word: "衬衫", hv: "Sấn sam", pos: "名", vi: "áo sơ mi", en: "shirt", emoji: "👔", group: "Tranh A", ex: "麦克的白衬衫被黑裤子染花了。" },
+          { word: "袜子", hv: "Miệt tử", pos: "名", vi: "tất, vớ", en: "socks; stockings", emoji: "🧦", group: "Tranh A", ex: "这双白袜子洗得很干净。" },
+          { word: "短裤", hv: "Đoản khố", pos: "名", vi: "quần đùi, quần soóc", en: "shorts", emoji: "🩳", group: "Tranh A", ex: "夏天男生喜欢穿短裤和背心。" },
+          { word: "手绢儿", hv: "Thủ quyên nhi", pos: "名", vi: "khăn tay, khăn mùi soa", en: "handkerchief", emoji: "🧣", group: "Tranh A", ex: "她把一块小手绢儿晾在绳子上。" },
+          { word: "毛衣", hv: "Mao y", pos: "名", vi: "áo len", en: "sweater", emoji: "🧶", group: "Tranh B", ex: "秋天天气变凉了，要穿毛衣。" },
+          { word: "羽绒服", hv: "Vũ nhung phục", pos: "名", vi: "áo khoác phao lông vũ", en: "down jacket", emoji: "🧥", group: "Tranh B", ex: "北京冬天很冷，必须穿羽绒服。" },
+          { word: "旗袍", hv: "Kỳ bào", pos: "名", vi: "áo sườn xám (trang phục truyền thống nữ)", en: "cheongsam; qipao", emoji: "👘", group: "Tranh B", ex: "中国女性穿旗袍显得非常优雅。" },
+          { word: "中山装", hv: "Trung Sơn trang", pos: "名", vi: "âu phục kiểu Tôn Trung Sơn", en: "Chinese tunic suit", emoji: "🧥", group: "Tranh B", ex: "中山装是很有中国特色的男装。" },
+          { word: "晾", hv: "Lượng", pos: "动", vi: "phơi (nắng, gió)", en: "dry in the air or sun", emoji: "☀️", group: "Bài đọc", ex: "洗完的衣服要晾在太阳底下。" },
+          { word: "缩水", hv: "Súc thủy", pos: "动", vi: "co rút (vải khi giặt nước)", en: "shrink (of cloth)", emoji: "👕", group: "Bài đọc", ex: "纯棉衣服下水以后容易缩水。" },
+          { word: "染", hv: "Nhiễm", pos: "动", vi: "nhuộm, phai màu sang", en: "dye", emoji: "🎨", group: "Bài đọc", ex: "深色和浅色衣服不能一起洗，否则会染花。" }
+        ],
+        patterns: [
+          { pattern: "……，很快就会 + V + 的", vi: "..., sẽ nhanh chóng... thôi.", ex: "外边儿的太阳很好，这些湿衣服很快就会晾干的。", exVi: "Nắng bên ngoài rất đẹp, những bộ quần áo ướt này sẽ nhanh chóng khô thôi." },
+          { pattern: "你是在说我……吗？", vi: "Cậu đang ám chỉ / nói tôi... đấy à?", ex: "怎么？你是在说我太胖了吗？", exVi: "Sao nào? Cậu đang nói tớ béo quá đấy à?" }
+        ],
+        questions: [
+          "1. 玛丽星期日洗了哪些衣服？这些衣服晾在哪儿？",
+          "2. 麦克的白衬衫为什么变成了“黑的花衬衫”？"
+        ],
+        exercises: [
+          { q: "生活常识：深色裤子和白色衬衫放在一起洗，白衬衫容易被（ ）。", options: ["染花", "晾干", "缩水", "吹干"], ans: "染花", exp: "Quần áo tối màu phai màu làm loang áo trắng gọi là 「染花」." },
+          { q: "服装文化：中国传统女性最具代表性的优雅服装是（ ）。", options: ["旗袍", "西服", "羽绒服", "夹克衫"], ans: "旗袍", exp: "「旗袍」 là sườn xám Trung Quốc." },
+          { q: "对话理解：玛丽晾在绳子上的衣服看起来很瘦小，是因为纯棉衣服洗后有点儿（ ）。", options: ["缩水", "掉色", "破了", "脏了"], ans: "缩水", exp: "Vải cotton nguyên chất sau khi giặt thường bị co rút nhẹ (缩水)." }
+        ]
+      },
+      {
+        id: 9, code: "第九课", topic: "Rau củ chợ nông sản, Thịt cá & Chuyện vui đón bạn trai",
+        title: "第九课 《男友来访》", viTitle: "Bài 9: Bạn trai đến chơi (Chợ thực phẩm & Vị khách không mời)",
+        summary: "Từ vựng rau củ (củ cải, cà rốt, hành lá, cải thảo, bắp cải, bí đao, tỏi, rau chân vịt) và thực phẩm mặn (cá, tôm, gà, trứng gà, cua, xúc xích, thịt, vịt). Truyện tranh hài hước chị Béo (胖姐) đi chợ mua đầy thức ăn ngon nấu cơm tối đón bạn trai, nghe tiếng gõ cửa mừng rỡ mở cửa định tặng một nụ hôn ngọt ngào thì hóa ra là chú cún nhà hàng xóm; hội thoại dí dỏm giữa chị Béo và chú cún đòi ăn xúc xích.",
+        retellTitle: "看图说话：男友来访",
+        retell: [
+          { zh: "这位大姐很胖，大家都叫她“胖姐”。今天胖姐很高兴，因为她的男朋友要来看她。她上街买了很多东西：一条鱼、一只鸡、一大块猪肉、很多香肠，还有蔬菜和水果。", vi: "Chị gái này rất mập, mọi người đều gọi chị là 'Chị Béo'. Hôm nay Chị Béo rất vui vì bạn trai sắp đến thăm chị. Chị ra phố mua rất nhiều đồ: một con cá, một con gà, một miếng thịt lợn to, rất nhiều xúc xích, cùng rau củ và hoa quả." },
+          { zh: "回到家，胖姐就洗菜、做饭。忽然，她听见门外有“咚咚咚”的声音。她看了看手表，下午三点刚过，他来得真早！", vi: "Về đến nhà, Chị Béo liền rửa rau, nấu cơm. Bỗng nhiên chị nghe ngoài cửa có tiếng 'cốc cốc cốc'. Chị nhìn đồng hồ, mới hơn 3 giờ chiều, anh ấy đến sớm thật!" },
+          { zh: "她高高兴兴地去开门，准备先给男朋友一个甜甜的吻。没想到开开门看见的不是她的男朋友，是邻居家的小狗！", vi: "Chị vui vẻ ra mở cửa, định tặng bạn trai một nụ hôn ngọt ngào trước đã. Không ngờ mở cửa ra người nhìn thấy không phải bạn trai chị, mà là chú cún con nhà hàng xóm!" }
+        ],
+        dialogueTitle: "对话：胖姐与邻居家的小狗",
+        dialogue: [
+          { spk: "小狗", zh: "汪……汪……怎么？不欢迎吗？要是真欢迎，就应该招待招待我呀！", vi: "Gâu... gâu... Sao thế? Không hoan nghênh à? Nếu thật sự hoan nghênh thì phải chiêu đãi tôi một chút chứ!" },
+          { spk: "胖姐", zh: "好吧，请喝茶！", vi: "Được rồi, mời uống trà!" },
+          { spk: "小狗", zh: "我们狗不喝茶。我看见你买了一篮子好吃的东西，肉、香肠也行。", vi: "Loài chó chúng tôi không uống trà. Tôi thấy chị mua cả một giỏ đồ ăn ngon, thịt hay xúc xích cũng được." },
+          { spk: "胖姐", zh: "那是给我男朋友准备的。", vi: "Cái đó là chuẩn bị cho bạn trai tôi mà." },
+          { spk: "小狗", zh: "你请他喝茶，请我吃肉和香肠吧！", vi: "Chị mời anh ấy uống trà, còn mời tôi ăn thịt và xúc xích đi!" }
+        ],
+        vocab: [
+          { word: "萝卜", hv: "La bặc", pos: "名", vi: "củ cải trắng", en: "radish; turnip", emoji: "🥬", group: "Tranh A", ex: "冬天吃白萝卜对身体很有好处。" },
+          { word: "胡萝卜", hv: "Hồ la bặc", pos: "名", vi: "cà rốt", en: "carrot", emoji: "🥕", group: "Tranh A", ex: "小兔子最爱吃胡萝卜。" },
+          { word: "大白菜", hv: "Đại bạch thái", pos: "名", vi: "cải thảo", en: "Chinese cabbage", emoji: "🥬", group: "Tranh A", ex: "冬天北方人家里常买很多大白菜。" },
+          { word: "冬瓜", hv: "Đông qua", pos: "名", vi: "bí đao", en: "wax gourd; winter melon", emoji: "🍈", group: "Tranh A", ex: "冬瓜排骨汤非常清淡好喝。" },
+          { word: "大蒜", hv: "Đại toán", pos: "名", vi: "tỏi", en: "garlic", emoji: "🧄", group: "Tranh A", ex: "吃饺子的时候许多人喜欢蘸醋和蒜。" },
+          { word: "菠菜", hv: "Ba thái", pos: "名", vi: "rau chân vịt, cải bó xôi", en: "spinach", emoji: "🌿", group: "Tranh A", ex: "菠菜含有丰富的铁元素。" },
+          { word: "螃蟹", hv: "Bàng giải", pos: "名", vi: "con cua", en: "crab", emoji: "🦀", group: "Tranh B", ex: "秋天是吃大闸蟹最好的季节。" },
+          { word: "香肠", hv: "Hương tràng", pos: "名", vi: "xúc xích, lạp xưởng", en: "sausage", emoji: "🌭", group: "Tranh B", ex: "胖姐买了很多香肠准备招待男朋友。" },
+          { word: "烤鸭", hv: "Khảo áp", pos: "名", vi: "vịt quay (Vịt quay Bắc Kinh)", en: "roast duck", emoji: "🦆", group: "Tranh B", ex: "北京烤鸭享誉全世界。" },
+          { word: "荤菜", hv: "Huân thái", pos: "名", vi: "món mặn (thịt, cá, trứng)", en: "meat or fish dishes", emoji: "🍖", group: "Bài đọc", ex: "鱼、肉、鸡、虾都属于荤菜。" },
+          { word: "邻居", hv: "Lân cư", pos: "名", vi: "hàng xóm, láng giềng", en: "neighbour", emoji: "🏘️", group: "Bài đọc", ex: "敲门的不是男朋友，而是邻居家的小狗。" },
+          { word: "招待", hv: "Chiêu đãi", pos: "动", vi: "chiêu đãi, tiếp đãi", en: "entertain; serve", emoji: "🍵", group: "Bài đọc", ex: "胖姐买了很多好菜招待客人。" }
+        ],
+        patterns: [
+          { pattern: "……刚过，……", vi: "...vừa mới qua (chỉ thời gian).", ex: "她看了看手表，下午三点刚过，他来得真早！", exVi: "Chị nhìn đồng hồ, mới hơn 3 giờ chiều một chút, anh ấy đến sớm thật!" },
+          { pattern: "没想到 + Kết quả bất ngờ", vi: "Không ngờ rằng...", ex: "没想到开开门看见的不是她的男朋友，是邻居家的小狗！", exVi: "Không ngờ mở cửa ra người nhìn thấy không phải bạn trai chị, mà là chú cún nhà hàng xóm!" }
+        ],
+        questions: [
+          "1. 胖姐为什么买了很多鱼、肉、香肠和蔬菜？",
+          "2. 下午三点刚过，胖姐打开门准备给男朋友一个吻，结果看见了谁？"
+        ],
+        exercises: [
+          { q: "根据课文：胖姐下午三点刚过听到敲门声，打开门一看，门外站着的是（ ）。", options: ["邻居家的小狗", "她的男朋友", "邮递员", "麦克和玛丽"], ans: "邻居家的小狗", exp: "Chú cún nhà hàng xóm ngửi thấy mùi thịt và xúc xích nên sang gõ cửa." },
+          { q: "蔬菜词汇：胡萝卜是橙红色的，而“（ ）”是绿叶蔬菜。", options: ["菠菜", "香肠", "鸡蛋", "螃蟹"], ans: "菠菜", exp: "「菠菜」 là rau chân vịt / cải bó xôi." },
+          { q: "食物分类：以下哪一项属于“荤菜”？", options: ["北京烤鸭", "大白菜", "冬瓜", "白萝卜"], ans: "北京烤鸭", exp: "「荤菜」 chỉ các món chế biến từ thịt, cá, gia cầm, hải sản." }
+        ]
+      },
+      {
+        id: 10, code: "第十课", topic: "Động tác, Túi xách hành lý & Học khiêu vũ",
+        title: "第十课 《麦克学跳舞》", viTitle: "Bài 10: Mike học khiêu vũ (Động tác, Các loại túi & Tai nạn giẫm chân)",
+        summary: "Từ vựng 8 động từ (đi, chạy, trèo, nhảy, cầm, túm/bắt, bắt tay, xách) và 8 loại túi hành lý (vali, túi du lịch, ví tiền, cặp tài liệu, cặp sách, ba lô, thùng giấy, túi ni-lông). Truyện tranh Mike nhờ Mary dạy khiêu vũ để rèn luyện sức khỏe và giao lưu, nhưng Mike liên tục giẫm vào chân Mary khiến cô phải vào viện khám chân; hội thoại lý do thật sự Mike học nhảy là để tìm bạn gái.",
+        retellTitle: "看图说话：麦克学跳舞",
+        retell: [
+          { zh: "玛丽很喜欢跳舞，她跳舞跳得非常好；麦克不会跳舞，他想请玛丽教他跳舞。玛丽说：“学跳舞一点儿也不难。只要你认真学，坚持学，很快就能学会的。”", vi: "Mary rất thích khiêu vũ, cô nhảy rất đẹp; Mike không biết nhảy, anh muốn nhờ Mary dạy mình. Mary nói: 'Học khiêu vũ chẳng khó chút nào. Chỉ cần cậu chăm chỉ học, kiên trì học thì sẽ nhanh chóng học được thôi.'" },
+          { zh: "玛丽教得很认真，麦克学得也很努力，只是麦克常常踩玛丽的脚，踩得很疼。", vi: "Mary dạy rất nhiệt tình, Mike học cũng rất nỗ lực, chỉ là Mike thường xuyên giẫm vào chân Mary, giẫm đau điếng." },
+          { zh: "玛丽有点儿受不了，说：“今天就学到这儿吧。我要去医院请大夫给我看看脚了！”", vi: "Mary hơi không chịu nổi nữa, nói: 'Hôm nay học đến đây thôi. Tớ phải đến bệnh viện nhờ bác sĩ khám chân cho tớ đây!'" }
+        ],
+        dialogueTitle: "对话：学跳舞是为了交女朋友？",
+        dialogue: [
+          { spk: "玛丽", zh: "你先说说，你为什么要学跳舞？", vi: "Cậu nói trước xem, tại sao cậu lại muốn học khiêu vũ?" },
+          { spk: "麦克", zh: "最近我常常失眠、头疼，听说跳舞能帮助我睡好觉。还有，跳舞可以交朋友。", vi: "Gần đây tớ thường mất ngủ, đau đầu, nghe nói khiêu vũ có thể giúp ngủ ngon giấc. Còn nữa, khiêu vũ có thể kết bạn." },
+          { spk: "玛丽", zh: "交什么朋友？女朋友吗？", vi: "Kết bạn gì? Bạn gái à?" },
+          { spk: "麦克", zh: "玛丽，你真是最理解我的人呀！", vi: "Mary, cậu đúng là người hiểu tớ nhất đấy!" }
+        ],
+        vocab: [
+          { word: "抓", hv: "Trảo", pos: "动", vi: "túm, bắt, vồ lấy", en: "catch; grab", emoji: "🦅", group: "Tranh A", ex: "老鹰从天上飞下来抓小鸡。" },
+          { word: "跳", hv: "Khiêu", pos: "动", vi: "nhảy lên, khiêu vũ", en: "jump; dance", emoji: "💃", group: "Tranh A", ex: "玛丽跳舞跳得非常优美。" },
+          { word: "旅行袋", hv: "Lữ hành đại", pos: "名", vi: "túi xách du lịch cỡ lớn", en: "travelling bag", emoji: "🧳", group: "Tranh B", ex: "出差时他习惯拎一个旅行袋。" },
+          { word: "钱包儿", hv: "Tiền bao nhi", pos: "名", vi: "ví tiền, bóp tiền", en: "wallet; purse", emoji: "👛", group: "Tranh B", ex: "上街的时候要把钱包儿放好。" },
+          { word: "公文包", hv: "Công văn bao", pos: "名", vi: "cặp tài liệu công sở", en: "briefcase", emoji: "💼", group: "Tranh B", ex: "经理每天提着公文包去公司上班。" },
+          { word: "背包", hv: "Bối bao", pos: "名", vi: "ba lô đeo vai", en: "backpack; knapsack", emoji: "🎒", group: "Tranh B", ex: "年轻人旅游喜欢背双肩背包。" },
+          { word: "纸箱", hv: "Chỉ tương", pos: "名", vi: "thùng các-tông, thùng giấy", en: "carton; cardboard box", emoji: "📦", group: "Tranh B", ex: "邮局寄大件物品常用纸箱包装。" },
+          { word: "塑料袋", hv: "Tố liệu đại", pos: "名", vi: "túi ni-lông, túi nhựa", en: "plastic bag", emoji: "🛍️", group: "Tranh B", ex: "为了保护环境，买菜少用塑料袋。" },
+          { word: "只要", hv: "Chỉ yếu", pos: "连", vi: "chỉ cần", en: "so long as; provided", emoji: "✅", group: "Bài đọc", ex: "只要你认真学，很快就能学会。" },
+          { word: "受不了", hv: "Thụ bất liễu", pos: "动", vi: "không chịu nổi", en: "cannot bear; unbearable", emoji: "😣", group: "Bài đọc", ex: "脚被踩得太疼了，玛丽实在受不了了。" },
+          { word: "失眠", hv: "Thất miên", pos: "动", vi: "mất ngủ", en: "suffer from insomnia", emoji: "🥱", group: "Bài đọc", ex: "工作压力太大，他最近常常失眠。" },
+          { word: "十二生肖", hv: "Thập nhị sinh tiêu", pos: "名", vi: "12 con giáp", en: "twelve zodiac animals", emoji: "🐲", group: "Bài đọc", ex: "中国的十二生肖里没有猫。" }
+        ],
+        patterns: [
+          { pattern: "只要 + Điều kiện，就 + Kết quả", vi: "Chỉ cần..., thì sẽ...", ex: "只要你认真学，坚持学，很快就能学会的。", exVi: "Chỉ cần cậu chăm chỉ học, kiên trì học thì sẽ nhanh chóng học được thôi." },
+          { pattern: "……，只是 + Nhược điểm/Hạn chế", vi: "..., chỉ là... (chuyển ý nhẹ nhàng).", ex: "麦克学得也很努力，只是麦克常常踩玛丽的脚。", exVi: "Mike học cũng rất chăm chỉ, chỉ là Mike thường xuyên giẫm lên chân Mary." }
+        ],
+        questions: [
+          "1. 玛丽教麦克跳舞的第一天，为什么不得不早早结束去医院？",
+          "2. 麦克说他学跳舞有两个原因，真正的原因是什么？"
+        ],
+        exercises: [
+          { q: "根据课文：学跳舞第一天玛丽就决定去医院，因为（ ）。", options: ["麦克常常踩她的脚，踩得很疼", "玛丽感冒发烧了", "麦克摔倒了", "录音机坏了"], ans: "麦克常常踩她的脚，踩得很疼", exp: "Mike mới tập nhảy nên giẫm đau chân Mary khiến cô không chịu nổi." },
+          { q: "包袋词汇：上班族装文件、笔记本电脑常用的手提包叫做“（ ）”。", options: ["公文包", "塑料袋", "纸箱", "钱包儿"], ans: "公文包", exp: "「公文包」 nghĩa là cặp tài liệu công sở." },
+          { q: "关联词选择：（ ）你每天坚持练习口语，汉语水平就一定会提高。", options: ["只要", "虽然", "但是", "因为"], ans: "只要", exp: "Cặp liên từ 「只要……就……」 biểu thị điều kiện đủ." }
+        ]
+      },
+      {
+        id: 11, code: "第十一课", topic: "Ngũ quan cơ thể, Tư thế & Kẻ bắt nạt kẻ yếu sợ kẻ mạnh",
+        title: "第十一课 《欺软怕硬》", viTitle: "Bài 11: Bắt nạt kẻ yếu, sợ kẻ mạnh (Ngũ quan, Tư thế & Chú chó dữ)",
+        summary: "Từ vựng ngũ quan trên mặt (mắt, lông mày, mũi, tai, răng, lưỡi, miệng, tóc) và 8 tư thế cơ thể (đứng, ngồi, ngồi xổm, quỳ, nằm sấp, nằm ngửa, dựa lưng, treo/đu). Truyện tranh buổi tối Mike và Mary đi dạo gặp một con chó hung dữ sủa ầm ĩ làm Mary sợ hãi; Mike bèn nằm sấp xuống đất sủa 'gâu gâu' to hơn cả chó khiến con chó sợ quá bỏ chạy; hội thoại so sánh tính cách trung thành của chó và sự kiêu kỳ của mèo.",
+        retellTitle: "看图说话：欺软怕硬",
+        retell: [
+          { zh: "一天晚上，麦克和玛丽在街上散步。忽然一只小狗从后面跑来，对他们不停地叫，样子很凶，玛丽很害怕。", vi: "Một buổi tối, Mike và Mary đi dạo trên phố. Bỗng nhiên một con chó nhỏ từ phía sau chạy tới, sủa không ngừng về phía họ, vẻ mặt rất hung dữ, Mary rất sợ hãi." },
+          { zh: "麦克笑了笑，对玛丽说：“别害怕，看我的！”说完也趴在地上，对小狗“汪汪”地大叫起来。", vi: "Mike mỉm cười, nói với Mary: 'Đừng sợ, xem tớ đây!' Nói xong anh cũng nằm sấp xuống đất, sủa 'gâu gâu' thật to về phía con chó." },
+          { zh: "小狗觉得麦克叫的声音更大，样子也更凶，就吓得逃走了。玛丽笑着说：“我知道了，小狗也是欺软怕硬的啊！”", vi: "Con chó thấy tiếng Mike sủa còn to hơn, dáng vẻ cũng hung dữ hơn, liền sợ quá bỏ chạy mất. Mary cười bảo: 'Tớ biết rồi, chó con cũng là kẻ bắt nạt kẻ yếu, sợ kẻ mạnh mà!'" }
+        ],
+        dialogueTitle: "对话：猫和狗在想什么？",
+        dialogue: [
+          { spk: "麦克", zh: "狗是我们人的好朋友，能帮助人做很多工作。猫不懂什么叫感谢，你喂它鱼，它觉得这是应该的，因为你是它的主人。", vi: "Chó là bạn tốt của con người chúng ta, có thể giúp người làm nhiều việc. Mèo không hiểu thế nào là cảm ơn, cậu cho nó ăn cá, nó thấy đó là điều đương nhiên vì cậu là chủ của nó." },
+          { spk: "麦克", zh: "狗跟猫不一样，你喂它一块骨头，它觉得自己很幸运，因为它有一个好主人！", vi: "Chó khác với mèo, cậu cho nó một khúc xương, nó cảm thấy mình thật may mắn vì có một người chủ tốt!" },
+          { spk: "玛丽", zh: "你不是狗，狗在想什么，你怎么会知道的呢？", vi: "Cậu đâu phải là chó, chó đang nghĩ gì làm sao cậu biết được?" },
+          { spk: "麦克", zh: "你不是我，你怎么知道我不会知道狗在想什么呢？", vi: "Cậu đâu phải là tớ, làm sao cậu biết tớ không biết chó đang nghĩ gì chứ?" }
+        ],
+        vocab: [
+          { word: "眉毛", hv: "Mi mao", pos: "名", vi: "lông mày", en: "eyebrow", emoji: "🤨", group: "Tranh A", ex: "她长着两道弯弯的眉毛。" },
+          { word: "牙齿", hv: "Nha xỉ", pos: "名", vi: "răng", en: "tooth; teeth", emoji: "🦷", group: "Tranh A", ex: "早晚刷牙才能保护好牙齿。" },
+          { word: "舌头", hv: "Thiệt đầu", pos: "名", vi: "cái lưỡi", en: "tongue", emoji: "👅", group: "Tranh A", ex: "小狗热得伸出了长长的舌头。" },
+          { word: "蹲", hv: "Tồn", pos: "动", vi: "ngồi xổm", en: "squat; crouch", emoji: "🧎", group: "Tranh B", ex: "照相时站在前面的人应该蹲下。" },
+          { word: "跪", hv: "Quỵ", pos: "动", vi: "quỳ gối", en: "kneel", emoji: "🧎‍♂️", group: "Tranh B", ex: "教堂里有人正在跪着祈祷。" },
+          { word: "趴", hv: "Bát", pos: "动", vi: "nằm sấp, cúi gục", en: "lie on one's stomach", emoji: "🙇", group: "Tranh B", ex: "麦克趴在地上学小狗“汪汪”叫。" },
+          { word: "躺", hv: "Thảng", pos: "动", vi: "nằm ngửa, nằm nghỉ", en: "lie; recline", emoji: "🛌", group: "Tranh B", ex: "不要躺在床上看书，对眼睛不好。" },
+          { word: "欺软怕硬", hv: "Khi nhuyễn phạ ngạnh", pos: "成", vi: "bắt nạt kẻ yếu, sợ kẻ mạnh", en: "bully the weak and fear the strong", emoji: "🐕", group: "Bài đọc", ex: "看到麦克比它还凶，小狗吓跑了，真是欺软怕硬。" },
+          { word: "凶", hv: "Hung", pos: "形", vi: "hung dữ, dữ tợn", en: "fierce; ferocious", emoji: "🐺", group: "Bài đọc", ex: "这只大黑狗看起来很凶。" },
+          { word: "逃走", hv: "Đào tẩu", pos: "动", vi: "bỏ chạy, trốn thoát", en: "run away; escape", emoji: "🏃", group: "Bài đọc", ex: "小狗被麦克吓得转身逃走了。" }
+        ],
+        patterns: [
+          { pattern: "看我的！", vi: "Xem tớ trổ tài đây! / Để tớ lo!", ex: "麦克笑了笑，对玛丽说：“别害怕，看我的！”", exVi: "Mike mỉm cười, nói với Mary: 'Đừng sợ, xem tớ đây!'" },
+          { pattern: "你不是 A，你怎么知道……呢？", vi: "Cậu không phải A, làm sao cậu biết... được chứ?", ex: "你不是狗，狗在想什么，你怎么会知道的呢？", exVi: "Cậu đâu phải là chó, chó đang nghĩ gì làm sao cậu biết được?" }
+        ],
+        questions: [
+          "1. 麦克用什么办法吓跑了那只凶狠的小狗？",
+          "2. 在麦克看来，猫和狗对待主人的态度有什么不同？"
+        ],
+        exercises: [
+          { q: "根据课文：麦克吓跑小狗的方法是（ ）。", options: ["趴在地上对小狗大声“汪汪”叫", "捡起石头打小狗", "拉着玛丽拼命跑", "给小狗一块骨头"], ans: "趴在地上对小狗大声“汪汪”叫", exp: "Mike làm ra vẻ hung dữ hơn con chó khiến nó sợ bỏ chạy." },
+          { q: "动作辨析：肚子朝下贴着地面或床面叫做“（ ）”，背部朝下平卧叫做“躺”。", options: ["趴", "蹲", "跪", "站"], ans: "趴", exp: "「趴」 là nằm sấp, 「躺」 là nằm ngửa." },
+          { q: "成语理解：看到弱小就欺负、遇到强硬就害怕，这叫做“（ ）”。", options: ["欺软怕硬", "莫名其妙", "不可思议", "马马虎虎"], ans: "欺软怕硬", exp: "「欺软怕硬」 nghĩa là bắt nạt kẻ yếu, sợ kẻ mạnh." }
+        ]
+      },
+      {
+        id: 12, code: "第十二课", topic: "Các môn bóng, Hành động & Kế 'Điệu hổ ly sơn' trên sân cỏ",
+        title: "第十二课 《踢足球》", viTitle: "Bài 12: Đá bóng (Các môn bóng & Chiến thuật 'Điệu hổ ly sơn')",
+        summary: "Từ vựng 8 môn bóng (bóng bàn, cầu lông, bóng rổ, bóng chuyền, quần vợt, bóng đá, bi-a, đánh gôn) và 8 động từ hành động (rót nước, ho, bay, giơ tay, chặt cây, ngã lăn, đâm sầm, lăn tròn). Truyện tranh Mike rủ Mary làm thủ môn tập sút bóng; khi sút bóng, dây giày Mike bị tuột nên chiếc giày bay vút về phía Mary, Mary nhảy lên ôm chặt chiếc giày còn quả bóng thì lăn thẳng vào lưới! Hội thoại Mike gọi đùa đây là kế 'Điệu hổ ly sơn'.",
+        retellTitle: "看图说话：踢足球",
+        retell: [
+          { zh: "一天下午，麦克想去操场练习射门，他请玛丽当守门员，因为玛丽很胖，站在球门前面，差不多三分之一的球门就挡住了。", vi: "Một buổi chiều, Mike muốn ra sân tập sút cầu môn, anh nhờ Mary làm thủ môn vì Mary khá mập, đứng trước khung thành là che được gần một phần ba khung thành rồi." },
+          { zh: "麦克开始射门。“咚……”，球向玛丽飞去，同时麦克的鞋带儿松了，鞋也向玛丽飞去。", vi: "Mike bắt đầu sút bóng. 'Bùm...', quả bóng bay về phía Mary, đồng thời dây giày của Mike bị tuột, chiếc giày cũng bay vút về phía Mary." },
+          { zh: "玛丽马上跳起来，举起双手抱住飞来的“足球”。她抱住的是麦克的一只鞋，足球早就滚进了球门。", vi: "Mary lập tức nhảy lên, giơ hai tay ôm chặt 'quả bóng' bay tới. Thứ cô ôm được lại là một chiếc giày của Mike, còn quả bóng thì đã lăn tọt vào khung thành từ lâu rồi." }
+        ],
+        dialogueTitle: "对话：三十六计之“调虎离山计”",
+        dialogue: [
+          { spk: "玛丽", zh: "麦克，你真差劲儿！踢球以前你应该先系好鞋带儿！你是“射门员”，踢的是足球，不是鞋！", vi: "Mike, cậu tệ thật đấy! Trước khi đá bóng cậu phải buộc chặt dây giày trước chứ! Cậu là 'cầu thủ sút bóng', đá là đá bóng chứ không phải đá giày!" },
+          { spk: "麦克", zh: "哈哈！中国有三十六计，这叫“调虎离山计”。不管怎么说，我的球进了，一比零！", vi: "Ha ha! Trung Quốc có Ba mươi sáu kế, chiêu này gọi là 'Kế điệu hổ ly sơn'. Dù nói thế nào thì bóng của tớ cũng vào lưới rồi, một không!" },
+          { spk: "玛丽", zh: "你这叫犯规，懂不懂？咱们找个裁判问问应该怎么判。", vi: "Cậu thế này gọi là phạm luật, hiểu không hả? Chúng ta đi tìm trọng tài hỏi xem nên xử thế nào." }
+        ],
+        vocab: [
+          { word: "羽毛球", hv: "Vũ mao cầu", pos: "名", vi: "môn cầu lông / quả cầu lông", en: "badminton", emoji: "🏸", group: "Tranh A", ex: "羽毛球拍很轻，打起来很灵活。" },
+          { word: "篮球", hv: "Lam cầu", pos: "名", vi: "bóng rổ", en: "basketball", emoji: "🏀", group: "Tranh A", ex: "他个子很高，非常喜欢打篮球。" },
+          { word: "排球", hv: "Bài cầu", pos: "名", vi: "bóng chuyền", en: "volleyball", emoji: "🏐", group: "Tranh A", ex: "中国女排多次获得世界冠军。" },
+          { word: "网球", hv: "Võng cầu", pos: "名", vi: "quần vợt, tennis", en: "tennis", emoji: "🎾", group: "Tranh A", ex: "周末他们常去网球场打网球。" },
+          { word: "台球", hv: "Đài cầu", pos: "名", vi: "bi-a, bida", en: "billiards", emoji: "🎱", group: "Tranh A", ex: "男孩子们喜欢在俱乐部里打台球。" },
+          { word: "高尔夫球", hv: "Cao nhĩ phu cầu", pos: "名", vi: "môn đánh gôn (golf)", en: "golf", emoji: "⛳", group: "Tranh A", ex: "打高尔夫球需要宽阔的草坪。" },
+          { word: "倒", hv: "Đảo", pos: "动", vi: "rót (nước, trà), đổ", en: "pour", emoji: "🫖", group: "Tranh B", ex: "客人来了，请给客人倒一杯热茶。" },
+          { word: "举", hv: "Cử", pos: "动", vi: "giơ lên, nâng lên", en: "raise; lift", emoji: "🙋", group: "Tranh B", ex: "课堂上回答问题要先举手。" },
+          { word: "滚", hv: "Cổn", pos: "动", vi: "lăn tròn", en: "roll", emoji: "⚽", group: "Tranh B", ex: "足球顺着草地滚进了球门。" },
+          { word: "射门", hv: "Xạ môn", pos: "动", vi: "sút bóng vào khung thành", en: "shoot (a goal)", emoji: "🥅", group: "Bài đọc", ex: "麦克在操场上练习射门。" },
+          { word: "守门员", hv: "Thủ môn viên", pos: "名", vi: "thủ môn", en: "goalkeeper", emoji: "🧤", group: "Bài đọc", ex: "玛丽站在球门前面当守门员。" },
+          { word: "犯规", hv: "Phạm quy", pos: "动", vi: "phạm luật (thể thao)", en: "break the rules; foul", emoji: "🟨", group: "Bài đọc", ex: "踢球时用手抱球属于犯规行为。" },
+          { word: "调虎离山", hv: "Điệu hổ ly sơn", pos: "成", vi: "điệu hổ ly sơn (dụ đối phương rời vị trí)", en: "lure the tiger out of the mountains", emoji: "🐅", group: "Bài đọc", ex: "麦克用飞鞋引开玛丽，笑称这是调虎离山计。" }
+        ],
+        patterns: [
+          { pattern: "不管怎么说，……", vi: "Dù nói thế nào đi nữa thì...", ex: "不管怎么说，我的球进了。我赢了！", exVi: "Dù nói thế nào đi nữa thì bóng của tớ cũng vào rồi. Tớ thắng rồi!" },
+          { pattern: "……，差不多 + Phân số + 的 + N + 就……", vi: "..., gần như 1/3... đã bị...", ex: "她站在球门前面，差不多三分之一的球门就挡住了。", exVi: "Cô đứng trước khung thành, gần một phần ba khung thành đã bị che kín rồi." }
+        ],
+        questions: [
+          "1. 麦克射门时，玛丽为什么没有抱住足球，反而抱住了麦克的鞋？",
+          "2. 麦克说的“调虎离山计”在这里是什么意思？"
+        ],
+        exercises: [
+          { q: "根据课文：玛丽跳起来抱住的是（ ），而真正的足球滚进了球门。", options: ["麦克的一只鞋", "一个篮球", "自己的帽子", "裁判的哨子"], ans: "麦克的一只鞋", exp: "Dây giày Mike tuột nên chiếc giày bay lên cao khiến Mary nhầm là bóng." },
+          { q: "体育词汇：在球场上负责判断球员是否犯规、决定比分的人叫做“（ ）”。", options: ["裁判员", "守门员", "售货员", "邮递员"], ans: "裁判员", exp: "「裁判员」 nghĩa là trọng tài." },
+          { q: "分数表达：“三分之一”用阿拉伯数字表示是（ ）。", options: ["1/3", "3/1", "1/2", "2/3"], ans: "1/3", exp: "Mẫu số đọc trước, tử số đọc sau: 三分之一 = 1/3." }
+        ]
+      },
+      {
+        id: 13, code: "第十三课", topic: "Bóng bàn, Động tác tay & Trận đấu 'Cầu lông trên bàn'",
+        title: "第十三课 《打乒乓球》", viTitle: "Bài 13: Đánh bóng bàn (Dụng cụ bóng bàn & Hai cục u trên trán Mike)",
+        summary: "Từ vựng bóng bàn (quả bóng bàn, vợt bóng bàn, lưới, bàn bóng bàn, bảng điểm, giật bóng, cắt bóng, đập bóng) và 8 động từ tay (đẩy, kéo, lau, bóp vai, véo/nặn, kẹp, xoa, vặn). Truyện tranh Mike khoe mình đánh bóng bàn giỏi nhất, Mary liền thách đấu; vì không hiểu luật bóng bàn, Mary đánh thẳng bóng bay vào trán Mike nổi hai cục u to và tuyên bố thắng 2-0; hội thoại Mike giải thích bóng bàn phải đợi bóng nảy trên bàn mới được đánh.",
+        retellTitle: "看图说话：打乒乓球",
+        retell: [
+          { zh: "麦克来中国以后爱上了打乒乓球，他常常对别人说：“打乒乓球我最拿手！”玛丽想跟他打一场，看看他打球的技术怎么样。", vi: "Sau khi sang Trung Quốc, Mike đem lòng yêu thích đánh bóng bàn, anh thường khoe với mọi người: 'Đánh bóng bàn là sở trường nhất của tôi!' Mary muốn đấu với anh một trận để xem kỹ thuật của anh thế nào." },
+          { zh: "比赛开始了。玛丽一点儿也不懂乒乓球规则，看见球就使劲儿向麦克打去。乒乓球打在了麦克的额头上。", vi: "Trận đấu bắt đầu. Mary chẳng hiểu chút gì về luật bóng bàn, hễ thấy bóng là dốc hết sức đánh thẳng về phía Mike. Quả bóng bàn đập trúng vào trán của Mike." },
+          { zh: "比赛很快就结束了。麦克的额头上起了两个大包儿。玛丽高兴极了，大声说：“二比零，我赢啦！”", vi: "Trận đấu kết thúc rất nhanh. Trên trán Mike nổi lên hai cục u to. Mary vui mừng khôn xiết, hô vang: 'Hai không, tớ thắng rồi!'" }
+        ],
+        dialogueTitle: "对话：这是打乒乓球，不是打羽毛球！",
+        dialogue: [
+          { spk: "玛丽", zh: "嗨！麦克，这场球打得怎么样？很痛快吧？输了球就一脸的不高兴，真差劲儿！", vi: "Này! Mike, trận bóng này đánh thế nào? Rất sảng khoái phải không? Thua bóng là mặt xị ra một đống, tệ thật đấy!" },
+          { spk: "麦克", zh: "我说玛丽呀，你对乒乓球的规则一点儿也不懂。这是打乒乓球，不是打羽毛球！", vi: "Tớ bảo Mary này, cậu chẳng hiểu chút gì về luật bóng bàn cả. Đây là đánh bóng bàn, không phải đánh cầu lông!" },
+          { spk: "麦克", zh: "打乒乓球要等球落到球桌上，弹起来再打。可你还没等球落到桌子上，就使劲儿打。", vi: "Đánh bóng bàn phải đợi bóng rơi xuống mặt bàn, nảy lên rồi mới đánh. Đằng này cậu còn chưa đợi bóng rơi xuống bàn đã dốc hết sức đánh rồi." },
+          { spk: "玛丽", zh: "不使劲儿还叫扣球吗？", vi: "Không dùng hết sức thì còn gọi là đập bóng à?" },
+          { spk: "麦克", zh: "我不跟你说了，说了也白搭！", vi: "Tớ không nói với cậu nữa, nói cũng công cốc thôi!" }
+        ],
+        vocab: [
+          { word: "球拍", hv: "Cầu phách", pos: "名", vi: "cái vợt (bóng bàn, cầu lông)", en: "racket; bat", emoji: "🏓", group: "Tranh A", ex: "他买了一副新的乒乓球拍。" },
+          { word: "记分牌", hv: "Ký phân bài", pos: "名", vi: "bảng ghi điểm số", en: "scoreboard", emoji: "🔢", group: "Tranh A", ex: "记分牌上的比分是二比零。" },
+          { word: "扣球", hv: "Khấu cầu", pos: "动", vi: "đập bóng (smash)", en: "smash (a ball)", emoji: "💥", group: "Tranh A", ex: "玛丽把乒乓球当羽毛球使劲儿扣球。" },
+          { word: "推", hv: "Thôi", pos: "动", vi: "đẩy", en: "push", emoji: "👐", group: "Tranh B", ex: "他推着一辆新自行车从商店出来。" },
+          { word: "拉", hv: "Lạp", pos: "动", vi: "kéo", en: "pull; drag", emoji: "🪢", group: "Tranh B", ex: "大家手拉着手向前走。" },
+          { word: "擦", hv: "Sát", pos: "动", vi: "lau, chùi", en: "wipe; rub", emoji: "🧽", group: "Tranh B", ex: "值日生正在用抹布擦黑板。" },
+          { word: "拧", hv: "Ninh", pos: "动", vi: "vặn, vắt (khăn, nắp chai)", en: "twist; wring", emoji: "🧴", group: "Tranh B", ex: "他使劲儿把毛巾里的水拧干。" },
+          { word: "拿手", hv: "Nã thủ", pos: "形", vi: "sở trường, giỏi nhất", en: "be good at", emoji: "👍", group: "Bài đọc", ex: "做红烧鱼是他最拿手的菜。" },
+          { word: "使劲儿", hv: "Sử kính nhi", pos: "动", vi: "dốc hết sức, ra sức", en: "exert all one's strength", emoji: "💪", group: "Bài đọc", ex: "玛丽看见球就使劲儿向麦克打去。" },
+          { word: "起包儿", hv: "Khởi bao nhi", pos: "动", vi: "nổi cục u, sưng u lên", en: "get a bump", emoji: "🤕", group: "Bài đọc", ex: "乒乓球打在额头上，起了两个大包儿。" },
+          { word: "弹", hv: "Đàn", pos: "动", vi: "nảy lên, bật lên", en: "rebound; bounce", emoji: "🏀", group: "Bài đọc", ex: "乒乓球落到桌子上弹起来才能打。" },
+          { word: "白搭", hv: "Bạch đáp", pos: "形", vi: "vô ích, công cốc", en: "useless; no good", emoji: "🤷‍♂️", group: "Bài đọc", ex: "跟不懂规则的人讲道理，说了也白搭。" }
+        ],
+        patterns: [
+          { pattern: "……一点儿也不 + 动词/形容词", vi: "...chút nào cũng không...", ex: "玛丽一点儿也不懂乒乓球规则。", exVi: "Mary chẳng hiểu chút nào về luật bóng bàn cả." },
+          { pattern: "还没等 + Sự việc 1，就 + Hành động 2", vi: "Còn chưa đợi... thì đã...", ex: "你还没等球落到桌子上，就使劲儿打。", exVi: "Cậu còn chưa đợi bóng rơi xuống bàn thì đã dốc hết sức đánh rồi." }
+        ],
+        questions: [
+          "1. 玛丽为什么把乒乓球打在了麦克的额头上？比赛结果怎样？",
+          "2. 打乒乓球和打羽毛球在规则上有什么主要区别？"
+        ],
+        exercises: [
+          { q: "根据课文：比赛结束后，麦克额头上起了两个大包儿，玛丽因为（ ）而赢了。", options: ["把乒乓球当羽毛球直接凌空扣向麦克", "技术比麦克高明", "麦克故意让着她", "球拍质量好"], ans: "把乒乓球当羽毛球直接凌空扣向麦克", exp: "Mary không đợi bóng chạm bàn đã đập thẳng vào trán Mike 2 lần." },
+          { q: "口语表达：做某件事完全没有效果、白费力气，口语常说“（ ）”。", options: ["白搭", "拿手", "痛快", "新鲜"], ans: "白搭", exp: "「说了也白搭」 nghĩa là nói cũng vô ích." },
+          { q: "常用搭配：做某件事特别擅长、最拿手，可以说“打乒乓球我最（ ）”。", options: ["拿手", "使劲儿", "犯规", "失眠"], ans: "拿手", exp: "「最拿手」 nghĩa là sở trường nhất." }
+        ]
+      },
+      {
+        id: 14, code: "第十四课", topic: "Hoa cỏ bốn mùa, Thời tiết & Ngày lễ Tình nhân",
+        title: "第十四课 《情人节》", viTitle: "Bài 14: Ngày lễ Tình nhân (Hoa cỏ, Thời tiết & Hai cô gái của Tiểu Vương)",
+        summary: "Từ vựng 8 loài cây hoa (cây thông, cây tre, hoa hồng, hoa lan, hoa mai, cây liễu, hoa cúc, hoa hướng dương) và 8 hiện tượng thời tiết/thiên nhiên (gió thổi, mưa rơi, tuyết rơi, sương mù, mây, mặt trời, mặt trăng, ngôi sao). Truyện tranh ngày 14/2 chàng trai cầm bó hoa hồng phân vân không biết tặng cô Lý hiền lành chăm học hay cô Trần xinh đẹp thông minh; hội thoại cô Lý và cô Trần phát hiện Tiểu Vương 'bắt cá hai tay' liền quyết định 'Mặc kệ anh ta!' (别理他！).",
+        retellTitle: "看图说话：情人节",
+        retell: [
+          { zh: "今天是二月十四号情人节。有一个小伙子买了一束玫瑰花，打算送给他最心爱的女朋友。可是，李小姐还是陈小姐呢？他拿不定主意。", vi: "Hôm nay là ngày 14 tháng 2 Lễ Tình nhân. Có một chàng trai mua một bó hoa hồng, định tặng cho người bạn gái yêu quý nhất của mình. Nhưng tặng cô Lý hay cô Trần đây? Anh ta không quyết định nổi." },
+          { zh: "李小姐比陈小姐胖，没有陈小姐高；陈小姐比李小姐苗条，头发比李小姐长；李小姐心眼儿好，可是陈小姐比李小姐聪明；李小姐爱学习、爱看书，陈小姐爱打扮、爱花钱。", vi: "Cô Lý mập hơn cô Trần, không cao bằng cô Trần; cô Trần thon thả hơn cô Lý, tóc dài hơn cô Lý; cô Lý tốt bụng, nhưng cô Trần thông minh hơn cô Lý; cô Lý thích học hành đọc sách, cô Trần thích trang điểm tiêu tiền." },
+          { zh: "这两个姑娘对我都很热情，我的玫瑰花究竟送给谁呢？朋友，请帮他拿个主意吧！", vi: "Hai cô gái này đối với tôi đều rất nhiệt tình, bó hoa hồng của tôi rốt cuộc tặng cho ai đây? Bạn ơi, hãy giúp anh ấy quyết định một ý kiến nhé!" }
+        ],
+        dialogueTitle: "对话：别理他！",
+        dialogue: [
+          { spk: "李小姐", zh: "今天是情人节，我看见小王在买玫瑰花。他一定在前面那个路口等着你哪！", vi: "Hôm nay là Lễ Tình nhân, tớ thấy Tiểu Vương đang mua hoa hồng. Anh ấy nhất định đang đợi cậu ở ngã tư phía trước đấy!" },
+          { spk: "陈小姐", zh: "别开玩笑啦！小王要是真买了玫瑰花，一定会去图书馆找你的。我早就看出来了，他是对你感兴趣。", vi: "Đừng đùa nữa! Tiểu Vương nếu thật sự mua hoa hồng thì nhất định sẽ đến thư viện tìm cậu. Tớ nhìn ra từ lâu rồi, anh ấy có tình cảm với cậu đấy." },
+          { spk: "李小姐", zh: "这么说，他对我们两个人都有那个意思？这种男人最差劲儿，我一点儿也看不上！", vi: "Nói vậy là anh ấy đều có ý với cả hai chúng ta à? Loại đàn ông này tệ nhất, tớ chẳng ưng chút nào!" },
+          { spk: "陈小姐", zh: "那，我们怎么办呢？", vi: "Vậy chúng ta làm thế nào bây giờ?" },
+          { spk: "李小姐", zh: "别理他！", vi: "Mặc kệ anh ta!" }
+        ],
+        vocab: [
+          { word: "松树", hv: "Tùng thụ", pos: "名", vi: "cây thông", en: "pine tree", emoji: "🌲", group: "Tranh A", ex: "松树在冬天依然保持翠绿。" },
+          { word: "竹子", hv: "Trúc tử", pos: "名", vi: "cây tre, cây trúc", en: "bamboo", emoji: "🎋", group: "Tranh A", ex: "大熊猫最喜欢吃新鲜的竹子。" },
+          { word: "玫瑰花", hv: "Mân côi hoa", pos: "名", vi: "hoa hồng", en: "rose", emoji: "🌹", group: "Tranh A", ex: "玫瑰花象征着浪漫的爱情。" },
+          { word: "梅花", hv: "Mai hoa", pos: "名", vi: "hoa mai (nở mùa đông)", en: "plum blossom", emoji: "🌺", group: "Tranh A", ex: "梅花不怕冬天的风和雪。" },
+          { word: "菊花", hv: "Cúc hoa", pos: "名", vi: "hoa cúc (nở mùa thu)", en: "chrysanthemum", emoji: "🌼", group: "Tranh A", ex: "菊花一般在秋天开放。" },
+          { word: "向日葵", hv: "Hướng nhật quỳ", pos: "名", vi: "hoa hướng dương", en: "sunflower", emoji: "🌻", group: "Tranh A", ex: "向日葵总是向着太阳生长。" },
+          { word: "刮风", hv: "Quát phong", pos: "动", vi: "nổi gió, gió thổi", en: "blow (of wind)", emoji: "🌬️", group: "Tranh B", ex: "春天北方常常刮大风。" },
+          { word: "下雪", hv: "Hạ tuyết", pos: "动", vi: "tuyết rơi", en: "snow", emoji: "❄️", group: "Tranh B", ex: "下雪以后到处一片雪白。" },
+          { word: "下雾", hv: "Hạ vụ", pos: "动", vi: "có sương mù", en: "be foggy", emoji: "🌫️", group: "Tranh B", ex: "下雾的天气开车一定要开雾灯。" },
+          { word: "拿不定主意", hv: "Nã bất định chủ ý", pos: "短语", vi: "do dự, không quyết định nổi", en: "cannot make up one's mind", emoji: "🤷", group: "Bài đọc", ex: "面对两个姑娘，小伙子拿不定主意。" },
+          { word: "苗条", hv: "Miêu điều", pos: "形", vi: "thon thả, mảnh mai", en: "slim; slender", emoji: "💃", group: "Bài đọc", ex: "陈小姐身材高挑，非常苗条。" },
+          { word: "心眼儿好", hv: "Tâm nhãn nhi hảo", pos: "形", vi: "tốt bụng, lương thiện", en: "kindhearted", emoji: "💖", group: "Bài đọc", ex: "李小姐虽然微胖，但是心眼儿特别好。" },
+          { word: "看不上", hv: "Khán bất thượng", pos: "动", vi: "không ưng, chê, coi thường", en: "look down upon; dislike", emoji: "🙅‍♀️", group: "Bài đọc", ex: "花心的男人她一点儿也看不上。" }
+        ],
+        patterns: [
+          { pattern: "A + 没有 + B + (那么) + Adj", vi: "A không... bằng B (câu so sánh kém).", ex: "李小姐比陈小姐胖，没有陈小姐高。", exVi: "Cô Lý mập hơn cô Trần, không cao bằng cô Trần." },
+          { pattern: "……一点儿也 + 看不上", vi: "...chẳng ưng ý chút nào.", ex: "这种男人最差劲儿，我一点儿也看不上！", exVi: "Loại đàn ông này tệ nhất, tớ chẳng ưng chút nào!" }
+        ],
+        questions: [
+          "1. 李小姐和陈小姐在外表、性格和爱好上各有什么特点？",
+          "2. 为什么最后李小姐和陈小姐都决定“别理他”？"
+        ],
+        exercises: [
+          { q: "花语常识：在各种花卉中，象征着浪漫爱情的是（ ）。", options: ["玫瑰花", "菊花", "向日葵", "松树"], ans: "玫瑰花", exp: "「玫瑰花」 (hoa hồng) tượng trưng cho tình yêu." },
+          { q: "人物对比：根据课文，李小姐和陈小姐相比，李小姐的特点是（ ）。", options: ["心眼儿好、爱学习、爱看书", "个子更高、更苗条", "爱打扮、爱花钱", "喜欢打乒乓球"], ans: "心眼儿好、爱学习、爱看书", exp: "Cô Lý tốt bụng, thích học tập đọc sách; cô Trần thon thả và thích làm đẹp." },
+          { q: "对话结局：当李小姐和陈小姐发现小王同时追求她们两个人时，决定（ ）。", options: ["别理他", "一起去图书馆找他", "平分那束玫瑰花", "请他吃晚饭"], ans: "别理他", exp: "Hai cô gái đều không chấp nhận người đàn ông thiếu chung thủy." }
+        ]
+      },
+      {
+        id: 15, code: "第十五课", topic: "Nghề nghiệp xã hội, Ảnh gia đình & Chuyện nuôi dạy con",
+        title: "第十五课 《瞧这一家子》", viTitle: "Bài 15: Xem cả gia đình này này! (Nghề nghiệp & Bức ảnh 全家福)",
+        summary: "Từ vựng 16 nghề nghiệp (công nhân, nông dân, bác sĩ, y tá, nhân viên bưu điện, nhân viên bán hàng, cảnh sát, quân nhân; tài xế, đầu bếp, thợ cắt tóc, nha sĩ, họa sĩ, nhà thư pháp, ca sĩ, nghệ sĩ múa). Miêu tả bức ảnh gia đình 'Toàn gia phúc' (全家福) của bé Tiểu Bảo với ông bà nghỉ hưu thích đánh bóng bàn, bố làm phóng viên nhiếp ảnh, mẹ làm bác sĩ, cô út làm y tá và cậu bé Tiểu Bảo nghịch ngợm mê đá bóng; hội thoại hài hước khi bố định đánh đòn Tiểu Bảo thì bà nội bảo 'Con đánh con của con, thì mẹ đánh con của mẹ!'.",
+        retellTitle: "看图说话：瞧这一家子",
+        retell: [
+          { zh: "这是一张全家人在一起照的相片儿，中国人叫做“全家福”，也叫“合家欢”。坐在中间的是小宝的爷爷和奶奶。爷爷退休前是一名工人，现在每天和奶奶打乒乓球，整天乐呵呵的。", vi: "Đây là bức ảnh chụp chung cả gia đình, người Trung Quốc gọi là 'Toàn gia phúc', cũng gọi là 'Hợp gia hoan'. Ngồi ở giữa là ông nội và bà nội của Tiểu Bảo. Ông nội trước khi nghỉ hưu là công nhân, giờ ngày nào cũng đánh bóng bàn với bà nội, suốt ngày vui vẻ cười khà khà." },
+          { zh: "小宝的爸爸是一家杂志的摄影记者，总带着照相机；小宝的妈妈是医生；站在后边儿的漂亮姑娘是小宝的姑姑，在医院当护士，追她的小伙子可真不少。", vi: "Bố của Tiểu Bảo là phóng viên nhiếp ảnh của một tạp chí, luôn mang theo máy ảnh; mẹ của Tiểu Bảo là bác sĩ; cô gái xinh đẹp đứng phía sau là cô ruột của Tiểu Bảo, làm y tá ở bệnh viện, chàng trai theo đuổi cô nhiều vô kể." },
+          { zh: "小宝是个淘气的男孩，脸总是脏兮兮的，头发总是乱哄哄的，没少挨爷爷的骂。他最大的爱好是踢足球，整天抱着足球不放手。", vi: "Tiểu Bảo là cậu bé nghịch ngợm, mặt lúc nào cũng lấm lem, tóc tai bù xù, chẳng ít lần bị ông nội mắng. Sở thích lớn nhất của cậu là đá bóng, suốt ngày ôm quả bóng không rời tay." }
+        ],
+        dialogueTitle: "对话：你打你的儿子，我就打我的儿子呗！",
+        dialogue: [
+          { spk: "奶奶", zh: "昨天小宝在屋子里踢球，打碎了窗户上的两块玻璃，今天又打碎了卫生间的一面镜子。", vi: "Hôm qua Tiểu Bảo đá bóng trong phòng, làm vỡ hai tấm kính cửa sổ, hôm nay lại làm vỡ một tấm gương trong nhà vệ sinh." },
+          { spk: "爸爸", zh: "妈，您是他奶奶，也该管管他了。都是您宠的！我得去教训教训他！", vi: "Mẹ ơi, mẹ là bà nội nó, cũng phải quản lý nó đi chứ. Đều tại mẹ chiều hư nó! Con phải đi dạy dỗ nó một trận!" },
+          { spk: "奶奶", zh: "慢着！你可不能打他。你要是打他，我就先打你！", vi: "Khoan đã! Con không được đánh nó. Con mà đánh nó thì mẹ đánh con trước đấy!" },
+          { spk: "爸爸", zh: "为什么？", vi: "Tại sao ạ?" },
+          { spk: "奶奶", zh: "你打你的儿子，我就打我的儿子呗！", vi: "Con đánh con trai của con, thì mẹ đánh con trai của mẹ chứ sao!" }
+        ],
+        vocab: [
+          { word: "邮递员", hv: "Bưu đệ viên", pos: "名", vi: "nhân viên đưa thư, bưu tá", en: "postman", emoji: "📮", group: "Tranh A", ex: "邮递员每天骑车把信件送到千家万户。" },
+          { word: "警察", hv: "Cảnh sát", pos: "名", vi: "cảnh sát, công an", en: "police; policeman", emoji: "👮", group: "Tranh A", ex: "有困难可以找警察叔叔帮忙。" },
+          { word: "军人", hv: "Quân nhân", pos: "名", vi: "quân nhân, bộ đội", en: "soldier; serviceman", emoji: "🪖", group: "Tranh A", ex: "军人的职责是保卫国家。" },
+          { word: "厨师", hv: "Trù sư", pos: "名", vi: "đầu bếp", en: "cook; chef", emoji: "👨‍🍳", group: "Tranh B", ex: "这家饭馆的厨师做菜手艺非常好。" },
+          { word: "理发员", hv: "Lý phát viên", pos: "名", vi: "thợ cắt tóc", en: "barber; hairdresser", emoji: "💇", group: "Tranh B", ex: "小宝最怕去理发店找理发员理发。" },
+          { word: "牙医", hv: "Nha y", pos: "名", vi: "nha sĩ, bác sĩ răng hàm mặt", en: "dentist", emoji: "🦷", group: "Tranh B", ex: "牙疼的时候要赶紧去看牙医。" },
+          { word: "书法家", hv: "Thư pháp gia", pos: "名", vi: "nhà thư pháp", en: "calligrapher", emoji: "🖌️", group: "Tranh B", ex: "这位老先生是中国著名的书法家。" },
+          { word: "全家福", hv: "Toàn gia phúc", pos: "名", vi: "ảnh chụp sum họp cả gia đình", en: "photo of a whole family", emoji: "👨‍👩‍👧‍👦", group: "Bài đọc", ex: "春节全家人总要照一张全家福。" },
+          { word: "退休", hv: "Thoái hưu", pos: "动", vi: "nghỉ hưu", en: "retire", emoji: "👴", group: "Bài đọc", ex: "爷爷退休以后每天坚持锻炼身体。" },
+          { word: "摄影记者", hv: "Nhiếp ảnh ký giả", pos: "名", vi: "phóng viên nhiếp ảnh", en: "press photographer", emoji: "📸", group: "Bài đọc", ex: "小宝的爸爸是一家杂志的摄影记者。" },
+          { word: "淘气", hv: "Đào khí", pos: "形", vi: "nghịch ngợm, hiếu động", en: "naughty; mischievous", emoji: "😜", group: "Bài đọc", ex: "小宝是个又聪明又淘气的男孩。" },
+          { word: "宠", hv: "Sủng", pos: "动", vi: "nuông chiều, cưng chiều", en: "spoil; dote on", emoji: "🥰", group: "Bài đọc", ex: "爷爷奶奶非常宠爱小孙子。" }
+        ],
+        patterns: [
+          { pattern: "……，没少 + V", vi: "..., chẳng ít lần / thường xuyên bị...", ex: "因为这些坏毛病，没少挨爷爷的骂。", exVi: "Vì những thói xấu này nên chẳng ít lần bị ông nội mắng." },
+          { pattern: "你要是 + V1，我就先 + V2", vi: "Nếu con mà..., thì mẹ sẽ... trước đấy!", ex: "你要是打他，我就先打你！", exVi: "Con mà đánh nó, thì mẹ sẽ đánh con trước đấy!" }
+        ],
+        questions: [
+          "1. 小宝的全家福里有哪些人？他们各自的职业和爱好是什么？",
+          "2. 爸爸为什么想教训小宝？奶奶是用什么幽默的话保护小宝的？"
+        ],
+        exercises: [
+          { q: "家庭成员与职业：小宝的爸爸是摄影记者，妈妈是医生，姑姑的职业是（ ）。", options: ["护士", "老师", "售货员", "厨师"], ans: "护士", exp: "Cô của Tiểu Bảo vừa tốt nghiệp trường y tá và làm việc cùng bệnh viện với mẹ." },
+          { q: "文化词汇：中国人把全家人一起拍的合影叫做“全家福”，也叫做“（ ）”。", options: ["合家欢", "好梦成真", "乌烟瘴气", "调虎离山"], ans: "合家欢", exp: "「全家福」 và 「合家欢」 đều chỉ ảnh sum vầy gia đình." },
+          { q: "幽默对话：爸爸要打小宝时，奶奶说“你打你的儿子，我就打（ ）呗！”", options: ["我的儿子", "你的孙子", "小宝的爷爷", "邻居家的小狗"], ans: "我的儿子", exp: "Con trai của bà nội chính là bố của Tiểu Bảo." }
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // 2. STATE & HELPERS
+    // =========================================================================
+    let currentLessonId = 1;
+    let currentTab = 'story';
+    let displayMode = 'bilingual';
+    let tableScope = 'lesson';
+    let practiceSubMode = 'flashcard';
+    let currentModalWord = '';
+    let learnedSet = new Set(JSON.parse(localStorage.getItem('kantu_shuohua_1_learned_v1') || '[]'));
+    let mistakeMap = JSON.parse(localStorage.getItem('kantu_shuohua_1_mistakes_v1') || '{}');
+    let reminderEnabled = localStorage.getItem('kantu_shuohua_1_reminder_10pm') !== 'false';
+    let reminderShownDate = localStorage.getItem('kantu_shuohua_1_reminder_shown_date') || '';
+
+    let mistakePracticeQuestions = [];
+    let mistakePracticeAnswers = {};
+    let isMistakePracticeGraded = false;
+
+    let flashcardDeck = [];
+    let flashcardIndex = 0;
+    let isCardFlipped = false;
+
+    let currentExercises = [];
+    let exerciseAnswers = {};
+    let isExerciseGraded = false;
+
+    let quizQuestions = [];
+    let quizIndex = 0;
+    let quizScore = 0;
+    let quizAnswered = false;
+
+    function getPinyin(text) {
+      if (!text) return '';
+      try {
+        if (window.pinyinPro && typeof window.pinyinPro.pinyin === 'function') {
+          return window.pinyinPro.pinyin(text, { toneType: 'symbol', type: 'string' });
+        }
+      } catch (e) {}
+      return '';
+    }
+
+    function buildRubyHtml(text) {
+      if (!text) return '';
+      try {
+        if (window.pinyinPro && typeof window.pinyinPro.pinyin === 'function') {
+          const chars = Array.from(text);
+          const pys = window.pinyinPro.pinyin(text, { type: 'array' });
+          return chars.map((ch, idx) => {
+            if (/[\u4e00-\u9fa5]/.test(ch) && pys[idx]) {
+              return `<ruby class="zh-font mx-0.5">${ch}<rt>${pys[idx]}</rt></ruby>`;
+            }
+            return `<span>${ch}</span>`;
+          }).join('');
+        }
+      } catch (e) {}
+      return `<span class="zh-font">${text}</span>`;
+    }
+
+    const ALL_VOCAB = [];
+    LESSONS.forEach(lesson => {
+      lesson.vocab.forEach((v, idx) => {
+        ALL_VOCAB.push({
+          ...v,
+          id: `${lesson.id}-${idx}`,
+          lessonId: lesson.id,
+          lessonCode: lesson.code,
+          lessonTitle: lesson.title,
+          pinyin: getPinyin(v.word)
+        });
+      });
+    });
+
+    function getLessonById(id) {
+      return LESSONS.find(l => l.id === id) || LESSONS[0];
+    }
+
+    function getLessonVocab(lessonId) {
+      return ALL_VOCAB.filter(v => v.lessonId === lessonId);
+    }
+
+    function saveLearned() {
+      localStorage.setItem('kantu_shuohua_1_learned_v1', JSON.stringify(Array.from(learnedSet)));
+      updateProgressUI();
+    }
+
+    function saveMistakes() {
+      localStorage.setItem('kantu_shuohua_1_mistakes_v1', JSON.stringify(mistakeMap));
+      updateMistakeBadge();
+    }
+
+    function updateMistakeBadge() {
+      const count = Object.keys(mistakeMap).length;
+      const badge = document.getElementById('mistakeCountBadge');
+      const pill = document.getElementById('mistakeSummaryPill');
+      if (badge) badge.textContent = count;
+      if (pill) pill.textContent = `${count} từ cần ôn`;
+    }
+
+    function recordMistake(word) {
+      if (!word) return;
+      const item = ALL_VOCAB.find(v => v.word === word);
+      if (!item) return;
+      if (!mistakeMap[word]) {
+        mistakeMap[word] = { count: 1, lastWrong: Date.now() };
+      } else {
+        mistakeMap[word].count += 1;
+        mistakeMap[word].lastWrong = Date.now();
+      }
+      saveMistakes();
+      if (currentTab === 'mistakes') renderMistakesTab();
+    }
+
+    function removeMistake(word) {
+      delete mistakeMap[word];
+      saveMistakes();
+      renderMistakesTab();
+      showToast(`Đã xóa "${word}" khỏi danh sách từ làm sai!`, '✅');
+    }
+
+    function clearAllMistakes() {
+      mistakeMap = {};
+      saveMistakes();
+      document.getElementById('mistakePracticeBox').classList.add('hidden');
+      renderMistakesTab();
+      showToast('Đã xóa toàn bộ sổ tay từ làm sai!', '🗑️');
+    }
+
+    function showToast(msg, icon = '✅') {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastMsg').textContent = msg;
+      document.getElementById('toastIcon').textContent = icon;
+      toast.classList.remove('hidden');
+      toast.classList.add('flex');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+        toast.classList.remove('flex');
+      }, 2400);
+    }
+
+    // =========================================================================
+    // 3. TTS SPEAKING PLAYER (zh-CN)
+    // =========================================================================
+    function speakChinese(text, rate = 0.92) {
+      if (!text) return;
+      try {
+        if ('speechSynthesis' in window) {
+          window.speechSynthesis.cancel();
+          const utter = new SpeechSynthesisUtterance(text);
+          utter.lang = 'zh-CN';
+          utter.rate = rate;
+          window.speechSynthesis.speak(utter);
+        } else {
+          showToast('Trình duyệt không hỗ trợ đọc âm thanh TTS', '⚠️');
+        }
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    function speakCurrentLesson(part = 'retell', rate = 0.95) {
+      const lesson = getLessonById(currentLessonId);
+      const list = part === 'retell' ? lesson.retell : lesson.dialogue;
+      const fullText = list.map(s => s.zh).join(' ');
+      speakChinese(fullText, rate);
+      showToast(`Đang đọc ${lesson.code} · ${part === 'retell' ? 'Kể chuyện (复述)' : 'Hội thoại (对话)'}`, '🔊');
+    }
+
+    function stopSpeech() {
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+        showToast('Đã dừng phát âm thanh', '⏹');
+      }
+    }
+
+    // =========================================================================
+    // 4. SIDEBAR & LESSON NAVIGATION
+    // =========================================================================
+    function toggleSidebar() {
+      const sidebar = document.getElementById('sidebar');
+      const backdrop = document.getElementById('sidebarBackdrop');
+      sidebar.classList.toggle('hidden');
+      sidebar.classList.toggle('flex');
+      backdrop.classList.toggle('hidden');
+    }
+
+    function updateProgressUI() {
+      const total = ALL_VOCAB.length;
+      const done = learnedSet.size;
+      const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+      document.getElementById('overallProgressText').textContent = `${done} / ${total}`;
+      document.getElementById('overallProgressBar').style.width = `${pct}%`;
+
+      const lessonItems = getLessonVocab(currentLessonId);
+      const lessonDone = lessonItems.filter(v => learnedSet.has(v.word)).length;
+      document.getElementById('lessonMasteredPill').textContent = `Đã thuộc: ${lessonDone}/${lessonItems.length}`;
+    }
+
+    function renderSidebar() {
+      const container = document.getElementById('lessonList');
+      container.innerHTML = LESSONS.map(lesson => {
+        const isActive = lesson.id === currentLessonId;
+        const items = getLessonVocab(lesson.id);
+        const doneCount = items.filter(v => learnedSet.has(v.word)).length;
+        return `
+          <button
+            onclick="selectLesson(${lesson.id})"
+            class="w-full text-left rounded-xl px-3 py-2.5 transition flex items-start justify-between gap-2 ${
+              isActive
+                ? 'bg-amber-600 text-white shadow-xs'
+                : 'text-slate-700 hover:bg-slate-100'
+            }"
+          >
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-1.5">
+                <span class="text-[11px] font-bold uppercase ${isActive ? 'text-amber-100' : 'text-amber-700'}">Bài ${lesson.id} · ${lesson.code}</span>
+              </div>
+              <p class="zh-font truncate text-xs font-semibold mt-0.5">${lesson.title.replace(/^第.+课\s*/, '')}</p>
+              <p class="truncate text-[11px] ${isActive ? 'text-amber-100' : 'text-slate-500'}">${lesson.topic}</p>
+            </div>
+            <span class="shrink-0 rounded-lg px-1.5 py-0.5 text-[10px] font-bold ${
+              isActive
+                ? 'bg-white/20 text-white'
+                : doneCount === items.length && items.length > 0
+                  ? 'bg-emerald-100 text-emerald-800'
+                  : 'bg-slate-100 text-slate-500'
+            }">
+              ${doneCount}/${items.length}
+            </span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectLesson(id) {
+      currentLessonId = id;
+      if (window.innerWidth < 1024) {
+        const sidebar = document.getElementById('sidebar');
+        if (!sidebar.classList.contains('hidden')) toggleSidebar();
+      }
+
+      const lesson = getLessonById(id);
+      document.getElementById('lessonTopicBadge').textContent = `Chủ đề: ${lesson.topic}`;
+      document.getElementById('lessonCodeBadge').textContent = `${lesson.code} · Lesson ${lesson.id}`;
+      document.getElementById('lessonTitleZh').textContent = lesson.title;
+      document.getElementById('lessonTitleVi').textContent = lesson.viTitle;
+      document.getElementById('lessonSummary').textContent = lesson.summary;
+
+      const picTag = document.getElementById('picSectionTag');
+      if (picTag) {
+        picTag.textContent = id <= 3 ? '看图发音 · Luyện phát âm theo tranh (A & B)' : '看图识词 · 这是什么？(A & B)';
+      }
+
+      renderSidebar();
+      updateProgressUI();
+      renderStoryTab();
+      renderInterlinearTab();
+      generateLessonExercises();
+      renderVocabTab();
+      renderGrammarTab();
+      initFlashcardDeck();
+    }
+
+    function switchTab(tabName) {
+      currentTab = tabName;
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById(`tabPanel-${tabName}`).classList.remove('hidden');
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.remove('bg-amber-600', 'text-white', 'shadow-xs');
+        btn.classList.add('text-slate-600', 'hover:bg-slate-100');
+      });
+      const activeBtn = document.getElementById(`tabBtn-${tabName}`);
+      activeBtn.classList.add('bg-amber-600', 'text-white', 'shadow-xs');
+      activeBtn.classList.remove('text-slate-600', 'hover:bg-slate-100');
+
+      if (tabName === 'vocab') renderVocabTab();
+      if (tabName === 'mistakes') renderMistakesTab();
+      if (tabName === 'flashcard' && practiceSubMode === 'quiz' && quizQuestions.length === 0) {
+        startQuiz('lesson');
+      }
+    }
+
+    // =========================================================================
+    // 5. TAB 1: TRANH TỪ VỰNG · KỂ CHUYỆN (复述) & HỘI THOẠI (对话)
+    // =========================================================================
+    function renderStoryTab() {
+      const lesson = getLessonById(currentLessonId);
+      const picItems = getLessonVocab(currentLessonId).filter(v => v.group.startsWith('Tranh'));
+      document.getElementById('picVocabCountBadge').textContent = `${picItems.length} từ vựng minh họa`;
+
+      const picGrid = document.getElementById('pictureCardsGrid');
+      picGrid.innerHTML = picItems.map(v => {
+        const isDone = learnedSet.has(v.word);
+        return `
+          <div onclick="openWordModal('${v.word}')" class="cursor-pointer rounded-xl border p-3 transition flex flex-col justify-between ${
+            isDone ? 'border-emerald-300 bg-emerald-50/70' : 'border-amber-200/80 bg-white hover:border-amber-400 hover:shadow-xs'
+          }">
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">${v.group}</span>
+              <button onclick="event.stopPropagation(); speakChinese('${v.word}')" class="rounded-lg bg-amber-50 p-1 text-xs text-amber-800 hover:bg-amber-100" title="Nghe">🔊</button>
+            </div>
+            <div class="my-1.5 text-center">
+              <div class="text-2xl">${v.emoji || '🖼️'}</div>
+              <p class="zh-font text-lg font-bold text-slate-900 mt-0.5">${v.word}</p>
+              <p class="text-[11px] font-medium text-amber-700">${v.pinyin}</p>
+            </div>
+            <div class="border-t border-slate-100 pt-1 text-center">
+              <p class="text-[10px] font-bold text-emerald-700">${v.hv}</p>
+              <p class="text-xs text-slate-600 truncate">${v.vi}</p>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // Retelling (复述)
+      document.getElementById('retellTitleZh').textContent = lesson.retellTitle;
+      const retellContainer = document.getElementById('retellContainer');
+      retellContainer.innerHTML = lesson.retell.map((seg, idx) => {
+        const py = getPinyin(seg.zh);
+        const safeZh = seg.zh.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+        return `
+          <div class="rounded-xl border border-slate-100 bg-slate-50/70 p-4 hover:border-amber-200 transition">
+            <div class="flex items-center justify-between gap-2 mb-1.5">
+              <span class="rounded-lg bg-amber-100 px-2.5 py-0.5 text-xs font-bold text-amber-900">Đoạn ${idx + 1}</span>
+              <div class="flex items-center gap-1.5">
+                <button onclick="speakChinese('${safeZh}', 0.78)" class="rounded-lg border border-slate-200 bg-white px-2 py-0.5 text-[11px] font-medium text-slate-600 hover:bg-amber-50">🐢 Chậm</button>
+                <button onclick="speakChinese('${safeZh}', 0.95)" class="rounded-lg bg-amber-50 px-2.5 py-0.5 text-xs font-semibold text-amber-900 hover:bg-amber-100">🔊 Nghe đoạn</button>
+              </div>
+            </div>
+            <p class="zh-font text-base sm:text-lg font-medium leading-relaxed text-slate-900">${seg.zh}</p>
+            <p class="mt-1 text-xs font-medium text-amber-700">${py}</p>
+            <p class="mt-1.5 border-t border-slate-200/60 pt-1.5 text-xs sm:text-sm text-slate-600">${seg.vi}</p>
+          </div>
+        `;
+      }).join('');
+
+      // Dialogue (对话)
+      document.getElementById('dialogueTitleZh').textContent = lesson.dialogueTitle;
+      const dialogueContainer = document.getElementById('dialogueContainer');
+      dialogueContainer.innerHTML = lesson.dialogue.map(line => {
+        const py = getPinyin(line.zh);
+        const safeZh = line.zh.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+        return `
+          <div class="rounded-xl border border-slate-100 bg-rose-50/30 p-3.5 hover:border-rose-200 transition">
+            <div class="flex items-center justify-between gap-2 mb-1">
+              <span class="rounded-lg bg-rose-100 px-2.5 py-0.5 text-xs font-bold text-rose-900">${line.spk}</span>
+              <button onclick="speakChinese('${safeZh}', 0.95)" class="rounded-lg bg-white border border-rose-200 px-2.5 py-0.5 text-xs font-semibold text-rose-800 hover:bg-rose-50">🔊 Nghe thoại</button>
+            </div>
+            <p class="zh-font text-base font-medium leading-relaxed text-slate-900">${line.zh}</p>
+            <p class="mt-1 text-xs font-medium text-amber-700">${py}</p>
+            <p class="mt-1 text-xs sm:text-sm text-slate-600">${line.vi}</p>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 6. TAB 2: TEXT · PINYIN · DỊCH & BÀI TẬP TỰ ĐỘNG
+    // =========================================================================
+    function setDisplayMode(mode) {
+      displayMode = mode;
+      renderInterlinearTab();
+    }
+
+    function renderInterlinearTab() {
+      const container = document.getElementById('interlinearContent');
+      const lesson = getLessonById(currentLessonId);
+
+      document.querySelectorAll('.mode-btn').forEach(btn => {
+        const active = btn.id === `modeBtn-${displayMode}`;
+        btn.className = `mode-btn rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+          active ? 'bg-amber-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+        }`;
+      });
+
+      const renderBlock = (title, badge, items, hasSpeaker = false) => {
+        const rowsHtml = items.map(item => {
+          const prefix = hasSpeaker ? `<span class="font-bold text-rose-800 mr-1">${item.spk}：</span>` : '';
+          const py = getPinyin(item.zh);
+          const safeZh = item.zh.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+          let bodyHtml = '';
+
+          if (displayMode === 'bilingual') {
+            bodyHtml = `
+              <p class="zh-font text-base font-medium text-slate-900">${prefix}${item.zh}</p>
+              <p class="mt-1 text-xs font-medium text-amber-700">${py}</p>
+              <p class="mt-1 text-xs sm:text-sm text-slate-600">${item.vi}</p>
+            `;
+          } else if (displayMode === 'ruby') {
+            bodyHtml = `<div class="text-base sm:text-lg leading-[2.3] text-slate-900">${prefix}${buildRubyHtml(item.zh)}</div>`;
+          } else if (displayMode === 'zh-vi') {
+            bodyHtml = `
+              <p class="zh-font text-base font-medium text-slate-900">${prefix}${item.zh}</p>
+              <p class="mt-1 text-xs sm:text-sm text-slate-600">${item.vi}</p>
+            `;
+          } else {
+            bodyHtml = `<p class="zh-font text-base font-medium text-slate-900">${prefix}${item.zh}</p>`;
+          }
+
+          return `
+            <div class="flex items-start justify-between gap-3 rounded-xl bg-white p-3.5 border border-slate-100">
+              <div class="flex-1">${bodyHtml}</div>
+              <button onclick="speakChinese('${safeZh}')" class="shrink-0 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-amber-50">🔊</button>
+            </div>
+          `;
+        }).join('');
+
+        return `
+          <div class="rounded-2xl border border-slate-200 bg-slate-50/70 p-4 space-y-2.5">
+            <div class="flex items-center gap-2">
+              <span class="rounded bg-amber-600 px-2 py-0.5 text-xs font-bold text-white">${badge}</span>
+              <h4 class="zh-font text-base font-bold text-slate-900">${title}</h4>
+            </div>
+            ${rowsHtml}
+          </div>
+        `;
+      };
+
+      container.innerHTML =
+        renderBlock(lesson.retellTitle, '复述 · Kể chuyện', lesson.retell, false) +
+        renderBlock(lesson.dialogueTitle, '对话 · Hội thoại', lesson.dialogue, true);
+    }
+
+    function copyContent(type) {
+      const lesson = getLessonById(currentLessonId);
+      let output = `${lesson.title} (${lesson.viTitle})\n\n=== 复述 (Kể chuyện) ===\n`;
+
+      lesson.retell.forEach(seg => {
+        if (type === 'zh') output += `${seg.zh}\n`;
+        else if (type === 'zh-py') output += `${seg.zh}\n${getPinyin(seg.zh)}\n\n`;
+        else output += `${seg.zh}\n${getPinyin(seg.zh)}\n-> ${seg.vi}\n\n`;
+      });
+
+      output += `\n=== 对话 (Hội thoại) ===\n`;
+      lesson.dialogue.forEach(line => {
+        if (type === 'zh') output += `${line.spk}：${line.zh}\n`;
+        else if (type === 'zh-py') output += `${line.spk}：${line.zh}\n${getPinyin(line.zh)}\n\n`;
+        else output += `${line.spk}：${line.zh}\n${getPinyin(line.zh)}\n-> ${line.vi}\n\n`;
+      });
+
+      const ta = document.createElement('textarea');
+      ta.value = output;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('Đã sao chép toàn bộ bài kể chuyện & hội thoại!', '📋');
+      } catch (e) {
+        showToast('Không thể sao chép tự động', '⚠️');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function generateLessonExercises() {
+      const lesson = getLessonById(currentLessonId);
+      currentExercises = lesson.exercises.map((ex, idx) => ({
+        ...ex,
+        id: `ex-${lesson.id}-${idx}`
+      }));
+      exerciseAnswers = {};
+      isExerciseGraded = false;
+      document.getElementById('exerciseScoreBadge').classList.add('hidden');
+      renderExercises();
+    }
+
+    function renderExercises() {
+      const container = document.getElementById('exerciseList');
+      container.innerHTML = currentExercises.map((q, idx) => {
+        const chosen = exerciseAnswers[q.id];
+        return `
+          <div class="rounded-xl border border-slate-200 bg-slate-50/60 p-4">
+            <div class="flex items-center gap-2 mb-2">
+              <span class="rounded-md bg-slate-200 px-2 py-0.5 text-[11px] font-bold text-slate-700">Câu ${idx + 1}</span>
+              <span class="text-xs font-semibold text-amber-800">Đọc hiểu Truyện tranh & Từ vựng</span>
+            </div>
+            <p class="zh-font text-sm sm:text-base font-semibold text-slate-900">${q.q}</p>
+            <div class="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
+              ${q.options.map(opt => {
+                const isSelected = chosen === opt;
+                let cls = 'border-slate-200 bg-white text-slate-700 hover:bg-amber-50/60';
+                if (isExerciseGraded) {
+                  if (opt === q.ans) cls = 'border-emerald-500 bg-emerald-50 text-emerald-900 font-semibold';
+                  else if (isSelected && opt !== q.ans) cls = 'border-red-400 bg-red-50 text-red-800';
+                  else cls = 'border-slate-200 bg-white text-slate-400';
+                } else if (isSelected) {
+                  cls = 'border-amber-600 bg-amber-50 text-amber-950 font-semibold ring-2 ring-amber-600/20';
+                }
+                const safeOpt = opt.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+                return `
+                  <button onclick="answerExercise('${q.id}', '${safeOpt}')" class="zh-font rounded-xl border px-3.5 py-2.5 text-left text-xs sm:text-sm transition ${cls}">
+                    ${opt}
+                  </button>
+                `;
+              }).join('')}
+            </div>
+            ${isExerciseGraded ? `
+              <div class="mt-3 rounded-lg p-2.5 text-xs ${chosen === q.ans ? 'bg-emerald-100/70 text-emerald-950' : 'bg-amber-100/70 text-amber-950'}">
+                <span class="font-bold">${chosen === q.ans ? '✅ Chính xác!' : '💡 Giải thích:'}</span> ${q.exp}
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function answerExercise(qId, val) {
+      if (isExerciseGraded) return;
+      exerciseAnswers[qId] = val;
+      renderExercises();
+    }
+
+    function gradeExercises() {
+      if (currentExercises.length === 0) return;
+      isExerciseGraded = true;
+      let score = 0;
+      const lessonVocab = getLessonVocab(currentLessonId);
+      currentExercises.forEach(q => {
+        if (exerciseAnswers[q.id] === q.ans) {
+          score++;
+        } else {
+          const matchedWord = lessonVocab.find(v => q.ans.includes(v.word) || q.q.includes(v.word) || q.exp.includes(v.word));
+          if (matchedWord) recordMistake(matchedWord.word);
+        }
+      });
+      const badge = document.getElementById('exerciseScoreBadge');
+      badge.textContent = `Kết quả: ${score}/${currentExercises.length} câu đúng`;
+      badge.classList.remove('hidden');
+      renderExercises();
+      showToast(`Bạn đạt ${score}/${currentExercises.length} câu đúng!`, '🎯');
+    }
+
+    function resetExercises() {
+      generateLessonExercises();
+      showToast('Đã làm mới bài tập!', '↺');
+    }
+
+    // =========================================================================
+    // 7. TAB 3: TỪ VỰNG HÌNH ẢNH & HÁN VIỆT
+    // =========================================================================
+    function setTableScope(scope) {
+      tableScope = scope;
+      renderVocabTab();
+    }
+
+    function getFilteredVocab() {
+      const base = tableScope === 'lesson' ? getLessonVocab(currentLessonId) : ALL_VOCAB;
+      const grp = document.getElementById('groupFilterSelect').value;
+      const kw = document.getElementById('vocabSearchInput').value.trim().toLowerCase();
+
+      return base.filter(v => {
+        if (grp !== 'ALL' && v.group !== grp) return false;
+        if (kw) {
+          const hay = `${v.word} ${v.pinyin} ${v.hv} ${v.vi} ${v.en}`.toLowerCase();
+          if (!hay.includes(kw)) return false;
+        }
+        return true;
+      });
+    }
+
+    function renderVocabTab() {
+      const btnLesson = document.getElementById('scopeBtn-lesson');
+      const btnAll = document.getElementById('scopeBtn-all');
+      btnLesson.className = `rounded-xl px-3.5 py-2 text-xs font-semibold transition ${
+        tableScope === 'lesson' ? 'bg-amber-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+      }`;
+      btnAll.className = `rounded-xl px-3.5 py-2 text-xs font-semibold transition ${
+        tableScope === 'all' ? 'bg-amber-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+      }`;
+
+      const items = getFilteredVocab();
+      const tbody = document.getElementById('vocabTableBody');
+
+      if (items.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="9" class="px-4 py-8 text-center text-sm text-slate-400">Không tìm thấy từ vựng phù hợp.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = items.map((v, idx) => {
+        const isLearned = learnedSet.has(v.word);
+        return `
+          <tr class="hover:bg-amber-50/40 transition">
+            <td class="px-4 py-3 text-xs font-semibold text-slate-400">${idx + 1}</td>
+            <td class="px-4 py-3 text-xs font-bold text-amber-800">${v.lessonCode} · ${v.group}</td>
+            <td class="px-4 py-3">
+              <button onclick="openWordModal('${v.word}')" class="zh-font text-base font-bold text-slate-900 hover:text-amber-700">${v.emoji || ''} ${v.word}</button>
+            </td>
+            <td class="px-4 py-3 text-xs font-medium text-amber-700">${v.pinyin}</td>
+            <td class="px-4 py-3 text-xs font-bold text-emerald-700">${v.hv}</td>
+            <td class="px-4 py-3 text-xs text-slate-500">
+              <span class="rounded bg-slate-100 px-2 py-0.5 font-medium">${v.pos}</span>
+            </td>
+            <td class="px-4 py-3 text-xs text-slate-700 max-w-md">
+              <p class="font-medium">${v.vi}</p>
+              <p class="text-[11px] text-slate-400 italic">${v.en}</p>
+            </td>
+            <td class="px-4 py-3 text-center">
+              <button onclick="speakChinese('${v.word}')" class="rounded-lg bg-amber-50 p-1.5 text-amber-800 hover:bg-amber-100">🔊</button>
+            </td>
+            <td class="px-4 py-3 text-center">
+              <button onclick="toggleLearned('${v.word}')" class="rounded-lg px-2.5 py-1 text-xs font-semibold transition ${
+                isLearned ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-500 hover:bg-slate-200'
+              }">
+                ${isLearned ? '✓ Đã thuộc' : 'Chưa thuộc'}
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function exportCSV() {
+      const items = getFilteredVocab();
+      const headers = ['STT', 'Bai', 'Nhom', 'Tu_Vung', 'Pinyin', 'Han_Viet', 'Tu_Loai', 'Nghia_Tieng_Viet', 'Nghia_Tieng_Anh', 'Vi_Du'];
+      const rows = items.map((v, idx) => [
+        idx + 1,
+        v.lessonCode,
+        v.group,
+        v.word,
+        v.pinyin,
+        v.hv,
+        v.pos,
+        v.vi,
+        v.en,
+        v.ex
+      ].map(val => `"${String(val || '').replace(/"/g, '""')}"`).join(','));
+
+      const csvContent = '\uFEFF' + [headers.join(','), ...rows].join('\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = tableScope === 'lesson' ? `KanTuShuoHua_1_Bai_${currentLessonId}.csv` : 'KanTuShuoHua_1_Bai_1_15.csv';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast(`Đã xuất ${items.length} từ vựng ra tệp CSV!`, '📥');
+    }
+
+    // =========================================================================
+    // 8. TAB 4: MẪU CÂU & CÂU HỎI GỢI MỞ (问题 QUESTIONS)
+    // =========================================================================
+    function renderGrammarTab() {
+      const container = document.getElementById('grammarDeepDiveContainer');
+      const lesson = getLessonById(currentLessonId);
+
+      container.innerHTML = lesson.patterns.map((g, idx) => {
+        const safeEx = g.ex.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+        return `
+          <div class="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 shadow-xs">
+            <div class="flex items-center justify-between gap-2">
+              <span class="rounded-lg bg-amber-50 border border-amber-200 px-3 py-1 text-xs font-bold text-amber-900">
+                常用句式 · Mẫu câu trọng tâm ${idx + 1}
+              </span>
+              <button onclick="speakChinese('${safeEx}')" class="rounded-xl bg-slate-100 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-amber-50 hover:text-amber-800 transition">
+                🔊 Nghe câu mẫu
+              </button>
+            </div>
+            <h3 class="zh-font mt-3 text-xl font-bold text-slate-900">${g.pattern}</h3>
+            <p class="mt-2 text-sm leading-relaxed text-slate-700">${g.vi}</p>
+            <div class="mt-4 rounded-xl border border-slate-100 bg-slate-50 p-4">
+              <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Ví dụ trích từ bài học</p>
+              <p class="zh-font mt-1 text-base font-bold text-slate-900">${g.ex}</p>
+              <p class="mt-0.5 text-xs text-amber-700">${getPinyin(g.ex)}</p>
+              <p class="mt-1 text-xs text-slate-600">→ ${g.exVi}</p>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const qContainer = document.getElementById('questionsContainer');
+      qContainer.innerHTML = lesson.questions.map(qText => {
+        const safeQ = qText.replace(/^\d+\.\s*/, '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+        return `
+          <div class="rounded-xl border border-amber-200 bg-white p-3.5 flex items-center justify-between gap-3">
+            <div>
+              <p class="zh-font text-sm sm:text-base font-semibold text-slate-900">${qText}</p>
+              <p class="text-xs text-amber-700 mt-0.5">${getPinyin(qText.replace(/^\d+\.\s*/, ''))}</p>
+            </div>
+            <button onclick="speakChinese('${safeQ}')" class="shrink-0 rounded-lg bg-amber-100 px-3 py-1.5 text-xs font-semibold text-amber-900 hover:bg-amber-200">🔊 Nghe hỏi</button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 9. TAB 5: FLASHCARD 3D & KIỂM TRA TRẮC NGHIỆM
+    // =========================================================================
+    function setPracticeSubMode(mode) {
+      practiceSubMode = mode;
+      const fcBtn = document.getElementById('subMode-flashcard');
+      const qzBtn = document.getElementById('subMode-quiz');
+      const fcView = document.getElementById('flashcardView');
+      const qzView = document.getElementById('quizView');
+      const qzControls = document.getElementById('quizScopeControls');
+
+      if (mode === 'flashcard') {
+        fcBtn.className = 'rounded-xl bg-amber-600 px-4 py-2 text-xs font-semibold text-white transition';
+        qzBtn.className = 'rounded-xl bg-slate-100 px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-200 transition';
+        fcView.classList.remove('hidden');
+        qzView.classList.add('hidden');
+        qzControls.classList.add('hidden');
+        qzControls.classList.remove('flex');
+      } else {
+        qzBtn.className = 'rounded-xl bg-amber-600 px-4 py-2 text-xs font-semibold text-white transition';
+        fcBtn.className = 'rounded-xl bg-slate-100 px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-200 transition';
+        fcView.classList.add('hidden');
+        qzView.classList.remove('hidden');
+        qzControls.classList.remove('hidden');
+        qzControls.classList.add('flex');
+        if (quizQuestions.length === 0) startQuiz('lesson');
+      }
+    }
+
+    function initFlashcardDeck() {
+      flashcardDeck = [...getLessonVocab(currentLessonId)];
+      flashcardIndex = 0;
+      isCardFlipped = false;
+      updateFlashcardUI();
+    }
+
+    function updateFlashcardUI() {
+      if (flashcardDeck.length === 0) return;
+      const item = flashcardDeck[flashcardIndex];
+      document.getElementById('fcCounter').textContent = `Thẻ ${flashcardIndex + 1} / ${flashcardDeck.length}`;
+      document.getElementById('fcFrontBadge').textContent = `${item.lessonCode} · ${item.group}`;
+      document.getElementById('fcFrontEmoji').textContent = item.emoji || '🖼️';
+      document.getElementById('fcFrontZh').textContent = item.word;
+      document.getElementById('fcBackPinyin').textContent = item.pinyin;
+      document.getElementById('fcBackHanViet').textContent = `${item.hv} · ${item.pos}`;
+      document.getElementById('fcBackMeaning').textContent = item.vi;
+      document.getElementById('fcBackEn').textContent = item.en;
+      document.getElementById('fcBackExample').textContent = item.ex;
+
+      const inner = document.getElementById('flashcardInner');
+      if (isCardFlipped) inner.classList.add('rotate-y-180');
+      else inner.classList.remove('rotate-y-180');
+
+      const btn = document.getElementById('fcLearnedBtn');
+      if (learnedSet.has(item.word)) {
+        btn.textContent = '✓ Đã thuộc';
+        btn.className = 'rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-emerald-700 transition';
+      } else {
+        btn.textContent = '+ Đánh dấu đã thuộc';
+        btn.className = 'rounded-xl bg-slate-800 px-4 py-2.5 text-sm font-semibold text-white hover:bg-slate-900 transition';
+      }
+    }
+
+    function flipCard() {
+      isCardFlipped = !isCardFlipped;
+      updateFlashcardUI();
+    }
+
+    function prevCard() {
+      if (flashcardDeck.length === 0) return;
+      flashcardIndex = (flashcardIndex - 1 + flashcardDeck.length) % flashcardDeck.length;
+      isCardFlipped = false;
+      updateFlashcardUI();
+    }
+
+    function nextCard() {
+      if (flashcardDeck.length === 0) return;
+      flashcardIndex = (flashcardIndex + 1) % flashcardDeck.length;
+      isCardFlipped = false;
+      updateFlashcardUI();
+    }
+
+    function shuffleCards() {
+      flashcardDeck.sort(() => Math.random() - 0.5);
+      flashcardIndex = 0;
+      isCardFlipped = false;
+      updateFlashcardUI();
+      showToast('Đã xáo trộn bộ thẻ Flashcard!', '🔀');
+    }
+
+    function speakCurrentFlashcard() {
+      if (flashcardDeck[flashcardIndex]) {
+        speakChinese(flashcardDeck[flashcardIndex].word);
+      }
+    }
+
+    function toggleLearnedCurrentFlashcard() {
+      if (flashcardDeck[flashcardIndex]) {
+        toggleLearned(flashcardDeck[flashcardIndex].word);
+      }
+    }
+
+    function startQuiz(scope = 'lesson') {
+      switchTab('flashcard');
+      setPracticeSubMode('quiz');
+
+      const pool = scope === 'lesson' ? getLessonVocab(currentLessonId) : ALL_VOCAB;
+      const count = Math.min(10, pool.length);
+      const selected = [...pool].sort(() => Math.random() - 0.5).slice(0, count);
+
+      quizQuestions = selected.map(item => {
+        const distractors = ALL_VOCAB
+          .filter(x => x.word !== item.word)
+          .sort(() => Math.random() - 0.5)
+          .slice(0, 3)
+          .map(x => `${x.hv} — ${x.vi}`);
+        const correctOpt = `${item.hv} — ${item.vi}`;
+        const options = [correctOpt, ...distractors].sort(() => Math.random() - 0.5);
+
+        return {
+          word: item.word,
+          emoji: item.emoji || '🖼️',
+          pinyin: item.pinyin,
+          lessonCode: item.lessonCode,
+          ex: item.ex,
+          options,
+          correct: correctOpt
+        };
+      });
+
+      quizIndex = 0;
+      quizScore = 0;
+      quizAnswered = false;
+      renderQuizQuestion();
+    }
+
+    function renderQuizQuestion() {
+      const container = document.getElementById('quizContainer');
+      if (quizIndex >= quizQuestions.length) {
+        const pct = Math.round((quizScore / quizQuestions.length) * 100);
+        container.innerHTML = `
+          <div class="text-center py-6 space-y-4">
+            <div class="text-5xl">${pct >= 80 ? '🏆' : pct >= 50 ? '👏' : '📚'}</div>
+            <h4 class="text-2xl font-bold text-slate-900">Hoàn thành bài kiểm tra!</h4>
+            <p class="text-base text-slate-600">Bạn trả lời đúng <span class="font-bold text-emerald-700">${quizScore}/${quizQuestions.length}</span> câu (${pct}%).</p>
+            <div class="flex justify-center gap-3 pt-2">
+              <button onclick="startQuiz('lesson')" class="rounded-xl border border-amber-200 bg-amber-50 px-4 py-2.5 text-sm font-semibold text-amber-900 hover:bg-amber-100">Làm lại bài hiện tại</button>
+              <button onclick="startQuiz('global')" class="rounded-xl bg-amber-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-amber-700">Thử thách Bài 1–15</button>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      const q = quizQuestions[quizIndex];
+      container.innerHTML = `
+        <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4 text-xs font-semibold text-slate-500">
+          <span>Câu hỏi ${quizIndex + 1} / ${quizQuestions.length} · ${q.lessonCode}</span>
+          <span class="text-emerald-700 font-bold">Điểm: ${quizScore}</span>
+        </div>
+        <div class="text-center mb-5">
+          <button onclick="speakChinese('${q.word}')" class="inline-flex items-center gap-2 rounded-2xl bg-amber-50 px-5 py-3 hover:bg-amber-100 transition">
+            <span class="text-2xl">${q.emoji}</span>
+            <span class="zh-font text-3xl sm:text-4xl font-bold text-slate-900">${q.word}</span>
+            <span class="text-amber-800">🔊</span>
+          </button>
+          <p class="mt-1.5 text-sm font-semibold text-amber-700">${q.pinyin}</p>
+        </div>
+        <div class="space-y-2.5">
+          ${q.options.map(opt => {
+            const safeOpt = opt.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+            let cls = 'border-slate-200 bg-white text-slate-700 hover:bg-amber-50';
+            if (quizAnswered) {
+              if (opt === q.correct) cls = 'border-emerald-500 bg-emerald-50 text-emerald-900 font-semibold';
+              else if (opt === q.userChoice) cls = 'border-red-400 bg-red-50 text-red-800';
+              else cls = 'border-slate-200 bg-slate-50 text-slate-400';
+            }
+            return `
+              <button onclick="answerQuiz('${safeOpt}')" class="w-full rounded-xl border p-3.5 text-left text-sm transition ${cls}">
+                ${opt}
+              </button>
+            `;
+          }).join('')}
+        </div>
+        ${quizAnswered ? `
+          <div class="mt-4 rounded-xl bg-slate-50 p-3 text-xs text-slate-600">
+            <span class="font-bold text-slate-800">Ví dụ:</span> <span class="zh-font">${q.ex}</span>
+          </div>
+          <div class="mt-4 flex justify-end">
+            <button onclick="nextQuiz()" class="rounded-xl bg-amber-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-amber-700 transition">
+              ${quizIndex + 1 < quizQuestions.length ? 'Câu tiếp theo →' : 'Xem kết quả →'}
+            </button>
+          </div>
+        ` : ''}
+      `;
+    }
+
+    function answerQuiz(opt) {
+      if (quizAnswered) return;
+      quizAnswered = true;
+      const q = quizQuestions[quizIndex];
+      q.userChoice = opt;
+      if (opt === q.correct) {
+        quizScore++;
+      } else {
+        recordMistake(q.word);
+      }
+      renderQuizQuestion();
+    }
+
+    function nextQuiz() {
+      quizIndex++;
+      quizAnswered = false;
+      renderQuizQuestion();
+    }
+
+    // =========================================================================
+    // 9B. SỔ TAY TỪ LÀM SAI & TẠO BÀI TẬP ÔN LẠI
+    // =========================================================================
+    function renderMistakesTab() {
+      updateMistakeBadge();
+      const tbody = document.getElementById('mistakeTableBody');
+      const entries = Object.keys(mistakeMap)
+        .map(w => {
+          const item = ALL_VOCAB.find(v => v.word === w);
+          return item ? { ...item, wrongCount: mistakeMap[w].count } : null;
+        })
+        .filter(Boolean)
+        .sort((a, b) => b.wrongCount - a.wrongCount);
+
+      if (entries.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="8" class="px-4 py-10 text-center text-sm text-slate-400">
+              Chưa có từ vựng nào bị làm sai. Hãy làm bài kiểm tra trắc nghiệm hoặc bài tập để hệ thống tự lưu từ cần ôn nhé!
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = entries.map((v, idx) => `
+        <tr class="hover:bg-rose-50/40 transition">
+          <td class="px-4 py-3 text-xs font-semibold text-slate-400">${idx + 1}</td>
+          <td class="px-4 py-3 text-xs font-bold text-amber-800">${v.lessonCode}</td>
+          <td class="px-4 py-3">
+            <button onclick="openWordModal('${v.word}')" class="zh-font text-base font-bold text-slate-900 hover:text-rose-700">${v.emoji || ''} ${v.word}</button>
+          </td>
+          <td class="px-4 py-3 text-xs font-medium text-amber-700">${v.pinyin}</td>
+          <td class="px-4 py-3 text-xs font-bold text-emerald-700">${v.hv}</td>
+          <td class="px-4 py-3 text-xs text-slate-700">${v.vi}</td>
+          <td class="px-4 py-3 text-center">
+            <span class="rounded-full bg-rose-100 px-2.5 py-0.5 text-xs font-bold text-rose-800">${v.wrongCount} lần</span>
+          </td>
+          <td class="px-4 py-3 text-center space-x-1">
+            <button onclick="speakChinese('${v.word}')" class="rounded-lg bg-amber-50 p-1.5 text-amber-800 hover:bg-amber-100" title="Nghe">🔊</button>
+            <button onclick="removeMistake('${v.word}')" class="rounded-lg bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-800 hover:bg-emerald-100" title="Đã nắm vững">✓ Đã nhớ</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function generateMistakePractice() {
+      const wrongWords = Object.keys(mistakeMap)
+        .map(w => ALL_VOCAB.find(v => v.word === w))
+        .filter(Boolean);
+
+      if (wrongWords.length === 0) {
+        showToast('Bạn chưa có từ vựng làm sai nào để tạo bài tập!', 'ℹ️');
+        return;
+      }
+
+      const selected = [...wrongWords].sort(() => Math.random() - 0.5).slice(0, 10);
+      mistakePracticeQuestions = selected.map((item, idx) => {
+        const distractors = ALL_VOCAB
+          .filter(x => x.word !== item.word)
+          .sort(() => Math.random() - 0.5)
+          .slice(0, 3)
+          .map(x => `${x.hv} — ${x.vi}`);
+        const correct = `${item.hv} — ${item.vi}`;
+        const options = [correct, ...distractors].sort(() => Math.random() - 0.5);
+        return {
+          id: `mp-${idx}-${item.word}`,
+          word: item.word,
+          emoji: item.emoji || '🖼️',
+          pinyin: item.pinyin,
+          lessonCode: item.lessonCode,
+          ex: item.ex,
+          options,
+          correct
+        };
+      });
+
+      mistakePracticeAnswers = {};
+      isMistakePracticeGraded = false;
+      document.getElementById('mistakePracticeScore').classList.add('hidden');
+      document.getElementById('mistakePracticeBox').classList.remove('hidden');
+      renderMistakePractice();
+      showToast(`Đã tạo ${mistakePracticeQuestions.length} câu hỏi ôn tập từ sai!`, '✍️');
+    }
+
+    function renderMistakePractice() {
+      const list = document.getElementById('mistakePracticeList');
+      list.innerHTML = mistakePracticeQuestions.map((q, idx) => {
+        const chosen = mistakePracticeAnswers[q.id];
+        return `
+          <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-4">
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <span class="rounded bg-rose-100 px-2 py-0.5 text-[11px] font-bold text-rose-800">Câu ${idx + 1} · ${q.lessonCode}</span>
+              <button onclick="speakChinese('${q.word}')" class="rounded-lg bg-amber-50 px-2.5 py-0.5 text-xs font-semibold text-amber-900 hover:bg-amber-100">🔊 Nghe từ</button>
+            </div>
+            <p class="text-sm font-semibold text-slate-800">
+              Chọn âm Hán Việt và nghĩa đúng của từ: <span class="zh-font text-lg font-bold text-slate-950 ml-1">${q.emoji} ${q.word}</span> <span class="text-xs text-amber-700">(${q.pinyin})</span>
+            </p>
+            <div class="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
+              ${q.options.map(opt => {
+                const isSelected = chosen === opt;
+                let cls = 'border-slate-200 bg-white text-slate-700 hover:bg-amber-50';
+                if (isMistakePracticeGraded) {
+                  if (opt === q.correct) cls = 'border-emerald-500 bg-emerald-50 text-emerald-900 font-semibold';
+                  else if (isSelected && opt !== q.correct) cls = 'border-red-400 bg-red-50 text-red-800';
+                  else cls = 'border-slate-200 bg-white text-slate-400';
+                } else if (isSelected) {
+                  cls = 'border-rose-600 bg-rose-50 text-rose-950 font-semibold ring-2 ring-rose-600/20';
+                }
+                const safeOpt = opt.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+                return `
+                  <button onclick="answerMistakePractice('${q.id}', '${safeOpt}')" class="rounded-xl border px-3.5 py-2.5 text-left text-xs sm:text-sm transition ${cls}">
+                    ${opt}
+                  </button>
+                `;
+              }).join('')}
+            </div>
+            ${isMistakePracticeGraded ? `
+              <div class="mt-2.5 rounded-lg p-2 text-xs ${chosen === q.correct ? 'bg-emerald-100/70 text-emerald-900' : 'bg-rose-100/70 text-rose-900'}">
+                ${chosen === q.correct ? '✅ Chính xác! Bạn đã nhớ từ này.' : `❌ Chưa đúng. Đáp án: <b>${q.correct}</b>`} · <span class="zh-font">${q.ex}</span>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function answerMistakePractice(qId, val) {
+      if (isMistakePracticeGraded) return;
+      mistakePracticeAnswers[qId] = val;
+      renderMistakePractice();
+    }
+
+    function gradeMistakePractice() {
+      if (mistakePracticeQuestions.length === 0) return;
+      isMistakePracticeGraded = true;
+      let score = 0;
+      mistakePracticeQuestions.forEach(q => {
+        if (mistakePracticeAnswers[q.id] === q.correct) {
+          score++;
+        } else {
+          recordMistake(q.word);
+        }
+      });
+      const badge = document.getElementById('mistakePracticeScore');
+      badge.textContent = `Đạt ${score}/${mistakePracticeQuestions.length} câu`;
+      badge.classList.remove('hidden');
+      renderMistakePractice();
+      renderMistakesTab();
+      showToast(`Kết quả ôn tập từ sai: ${score}/${mistakePracticeQuestions.length} câu đúng!`, '🎯');
+    }
+
+    // =========================================================================
+    // 9C. LỊCH NHẮC NHỞ HỌC MỖI LÚC 10:00 PM (22:00) KHI MỞ WEB
+    // =========================================================================
+    function updateReminderButtonUI() {
+      const btn = document.getElementById('reminderToggleBtn');
+      if (!btn) return;
+      if (reminderEnabled) {
+        btn.textContent = '⏰ 10:00 PM: Bật';
+        btn.className = 'shrink-0 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-900 hover:bg-amber-100 transition';
+      } else {
+        btn.textContent = '🔕 10:00 PM: Tắt';
+        btn.className = 'shrink-0 rounded-xl border border-slate-200 bg-slate-100 px-3 py-2 text-xs font-semibold text-slate-500 hover:bg-slate-200 transition';
+      }
+    }
+
+    function toggleDailyReminderSetting() {
+      reminderEnabled = !reminderEnabled;
+      localStorage.setItem('kantu_shuohua_1_reminder_10pm', reminderEnabled ? 'true' : 'false');
+      updateReminderButtonUI();
+      if (reminderEnabled) {
+        showToast('Đã bật lịch nhắc nhở học lúc 10:00 PM (22:00) mỗi tối!', '⏰');
+        check10PMStudyReminder(true);
+      } else {
+        showToast('Đã tắt lịch nhắc nhở 10:00 PM', '🔕');
+      }
+    }
+
+    function check10PMStudyReminder(forceCheck = false) {
+      if (!reminderEnabled) return;
+      const now = new Date();
+      const hour = now.getHours();
+      const todayKey = `${now.getFullYear()}-${now.getMonth() + 1}-${now.getDate()}`;
+
+      if (hour >= 22 && (forceCheck || reminderShownDate !== todayKey)) {
+        const wrongCount = Object.keys(mistakeMap).length;
+        const desc = document.getElementById('reminderModalDesc');
+        if (desc) {
+          desc.innerHTML = wrongCount > 0
+            ? `Đã đến khung giờ <b>10:00 PM (22:00)</b>! Hiện bạn có <b class="text-rose-700">${wrongCount} từ vựng làm sai</b> trong sổ tay. Hãy dành ít phút ôn luyện lại ngay nhé!`
+            : `Đã đến khung giờ <b>10:00 PM (22:00)</b>! Hãy dành 10 phút ôn tập từ vựng và luyện kể chuyện theo tranh Quyển Thượng hôm nay nhé!`;
+        }
+        const modal = document.getElementById('studyReminderModal');
+        if (modal) {
+          modal.classList.remove('hidden');
+          modal.classList.add('flex');
+        }
+        reminderShownDate = todayKey;
+        localStorage.setItem('kantu_shuohua_1_reminder_shown_date', todayKey);
+      }
+    }
+
+    function dismissReminderToday() {
+      const modal = document.getElementById('studyReminderModal');
+      if (modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+      showToast('Đã hẹn nhắc lại vào 10:00 PM ngày mai!', '⏰');
+    }
+
+    function startReviewFromReminder() {
+      const modal = document.getElementById('studyReminderModal');
+      if (modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+      if (Object.keys(mistakeMap).length > 0) {
+        switchTab('mistakes');
+        generateMistakePractice();
+      } else {
+        switchTab('flashcard');
+        setPracticeSubMode('flashcard');
+      }
+    }
+
+    // =========================================================================
+    // 10. MODAL & GLOBAL SEARCH
+    // =========================================================================
+    function toggleLearned(word) {
+      if (learnedSet.has(word)) {
+        learnedSet.delete(word);
+        showToast(`Đã bỏ đánh dấu "${word}"`, 'ℹ️');
+      } else {
+        learnedSet.add(word);
+        showToast(`Đã thuộc từ vựng "${word}"`, '🎉');
+      }
+      saveLearned();
+      renderSidebar();
+      if (currentTab === 'story') renderStoryTab();
+      if (currentTab === 'vocab') renderVocabTab();
+      if (currentTab === 'flashcard') updateFlashcardUI();
+    }
+
+    function openWordModal(word) {
+      const item = ALL_VOCAB.find(v => v.word === word && v.lessonId === currentLessonId)
+        || ALL_VOCAB.find(v => v.word === word);
+      if (!item) return;
+
+      currentModalWord = item.word;
+      document.getElementById('modalLessonBadge').textContent = `${item.lessonCode} · ${item.group}`;
+      document.getElementById('modalWordZh').textContent = item.word;
+      document.getElementById('modalWordPinyin').textContent = item.pinyin;
+      document.getElementById('modalWordHv').textContent = `Hán Việt: ${item.hv}`;
+      document.getElementById('modalWordPos').textContent = item.pos;
+      document.getElementById('modalWordVi').textContent = `${item.emoji || ''} ${item.vi}`;
+      document.getElementById('modalWordEn').textContent = `English: ${item.en}`;
+      document.getElementById('modalWordEx').textContent = `Ví dụ: ${item.ex}`;
+
+      const btn = document.getElementById('modalLearnedBtn');
+      if (learnedSet.has(item.word)) {
+        btn.textContent = '✓ Đã thuộc';
+        btn.className = 'rounded-xl bg-emerald-600 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-700 transition';
+      } else {
+        btn.textContent = '+ Đánh dấu đã thuộc';
+        btn.className = 'rounded-xl bg-slate-800 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-900 transition';
+      }
+
+      const modal = document.getElementById('wordModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeWordModal() {
+      const modal = document.getElementById('wordModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function toggleModalLearned() {
+      if (!currentModalWord) return;
+      toggleLearned(currentModalWord);
+      openWordModal(currentModalWord);
+    }
+
+    function handleGlobalSearch(query) {
+      const box = document.getElementById('searchResultsBox');
+      const kw = query.trim().toLowerCase();
+      if (!kw) {
+        box.classList.add('hidden');
+        return;
+      }
+
+      const matches = ALL_VOCAB.filter(v =>
+        `${v.word} ${v.pinyin} ${v.hv} ${v.vi} ${v.en} ${v.lessonTitle}`.toLowerCase().includes(kw)
+      ).slice(0, 12);
+
+      if (matches.length === 0) {
+        box.innerHTML = `<p class="p-3 text-xs text-slate-400 text-center">Không tìm thấy kết quả cho "${query}"</p>`;
+      } else {
+        box.innerHTML = matches.map(v => `
+          <button
+            onclick="selectLesson(${v.lessonId}); openWordModal('${v.word}'); document.getElementById('searchResultsBox').classList.add('hidden');"
+            class="w-full rounded-xl p-2.5 text-left hover:bg-amber-50 transition flex items-center justify-between gap-2"
+          >
+            <div class="min-w-0">
+              <div class="flex items-center gap-2">
+                <span>${v.emoji || ''}</span>
+                <span class="zh-font font-bold text-slate-900">${v.word}</span>
+                <span class="text-xs text-amber-700">${v.pinyin}</span>
+                <span class="text-xs font-semibold text-emerald-700">${v.hv}</span>
+              </div>
+              <p class="truncate text-xs text-slate-500">${v.vi}</p>
+            </div>
+            <span class="shrink-0 rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-slate-600">${v.lessonCode}</span>
+          </button>
+        `).join('');
+      }
+      box.classList.remove('hidden');
+    }
+
+    document.addEventListener('click', (e) => {
+      const input = document.getElementById('globalSearchInput');
+      const box = document.getElementById('searchResultsBox');
+      if (input && box && !input.contains(e.target) && !box.contains(e.target)) {
+        box.classList.add('hidden');
+      }
+    });
+
+    // Expose all functions explicitly to window
+    window.selectLesson = selectLesson;
+    window.switchTab = switchTab;
+    window.toggleSidebar = toggleSidebar;
+    window.speakChinese = speakChinese;
+    window.speakCurrentLesson = speakCurrentLesson;
+    window.stopSpeech = stopSpeech;
+    window.openWordModal = openWordModal;
+    window.closeWordModal = closeWordModal;
+    window.toggleModalLearned = toggleModalLearned;
+    window.toggleLearned = toggleLearned;
+    window.setDisplayMode = setDisplayMode;
+    window.copyContent = copyContent;
+    window.answerExercise = answerExercise;
+    window.gradeExercises = gradeExercises;
+    window.resetExercises = resetExercises;
+    window.setTableScope = setTableScope;
+    window.renderVocabTab = renderVocabTab;
+    window.exportCSV = exportCSV;
+    window.setPracticeSubMode = setPracticeSubMode;
+    window.flipCard = flipCard;
+    window.prevCard = prevCard;
+    window.nextCard = nextCard;
+    window.shuffleCards = shuffleCards;
+    window.speakCurrentFlashcard = speakCurrentFlashcard;
+    window.toggleLearnedCurrentFlashcard = toggleLearnedCurrentFlashcard;
+    window.startQuiz = startQuiz;
+    window.answerQuiz = answerQuiz;
+    window.nextQuiz = nextQuiz;
+    window.handleGlobalSearch = handleGlobalSearch;
+    window.recordMistake = recordMistake;
+    window.removeMistake = removeMistake;
+    window.clearAllMistakes = clearAllMistakes;
+    window.generateMistakePractice = generateMistakePractice;
+    window.answerMistakePractice = answerMistakePractice;
+    window.gradeMistakePractice = gradeMistakePractice;
+    window.toggleDailyReminderSetting = toggleDailyReminderSetting;
+    window.dismissReminderToday = dismissReminderToday;
+    window.startReviewFromReminder = startReviewFromReminder;
+
+    // Initialize immediately
+    updateMistakeBadge();
+    updateReminderButtonUI();
+    selectLesson(1);
+    switchTab('story');
+    setPracticeSubMode('flashcard');
+    check10PMStudyReminder(false);
+    setInterval(() => check10PMStudyReminder(false), 60000);
+  </script>
+</body>
+</html>
